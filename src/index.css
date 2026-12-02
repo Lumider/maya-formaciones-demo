@@ -196,13 +196,25 @@ strong {
 
 /* ---------- Navegación inferior (NavBar del Figma) ---------- */
 .nav {
+  position: relative;
   flex: none;
   display: flex;
   align-items: stretch;
   min-height: var(--alto-nav);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(173deg, #f39b7d 2.4%, var(--c-naranja) 97.6%);
-  border-top: 2px solid rgba(237, 237, 237, 0.14);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  /* Fondo sólido verde oscuro (Figma: content/feedback/success/darker = mint-100) */
+  background: var(--fry-p-color-mint-100, #0f2626);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 24px rgba(15, 38, 38, 0.18);
+}
+/* Brillo sutil en el borde superior, en vez de la línea gris */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0));
 }
 .nav__item {
   flex: 1 0 0;
@@ -211,29 +223,43 @@ strong {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 14px 0;
-  border-bottom: 4px solid transparent;
-  font-size: 12px;
-  line-height: normal;
-  letter-spacing: 0;
-  color: #fff;
+  gap: 4px;
+  padding: 6px 0 4px;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
+/* El icono se pinta con una máscara para tintarlo desde CSS (blanco apagado / menta en la activa) */
 .nav__icono {
-  width: 20px;
-  height: 20px;
+  width: 48px;
+  height: 30px;
+  border-radius: 999px;
   display: grid;
   place-items: center;
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
-.nav__icono img {
-  width: 20px;
-  height: 20px;
+.nav__icono::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--icono) center / contain no-repeat;
+  mask: var(--icono) center / contain no-repeat;
+}
+.nav__item:active .nav__icono {
+  transform: scale(0.92);
 }
 .nav__item--activa {
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.3));
-  border-bottom-color: #0071d0;
+  color: #fff;
   font-weight: 600;
+}
+.nav__item--activa .nav__icono {
+  background: rgba(106, 202, 201, 0.22);
+  color: var(--fry-p-color-mint-30, #9ce0df);
 }
 
 /* ---------- Hoja inferior ---------- */

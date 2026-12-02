@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import inicio from '../assets/figma/nav/nav-house.svg'
@@ -13,9 +14,9 @@ interface Item {
 }
 
 /**
- * Barra inferior (frame "NavBar" del Figma): fondo degradado naranja, iconos y textos blancos,
- * y la pestaña activa con un velo claro y una línea azul abajo. La quinta pestaña depende del
- * perfil: "Mi carrera" o "Formaciones".
+ * Barra inferior: fondo verde oscuro sólido (Figma) con esquinas superiores redondeadas, iconos
+ * tintados por CSS y la pestaña activa resaltada con una píldora menta sobre el icono. La quinta
+ * pestaña depende del perfil: "Mi carrera" o "Formaciones".
  */
 export function NavInferior({ ruta }: { ruta: string }) {
   const { perfil } = useDemo()
@@ -41,9 +42,7 @@ export function NavInferior({ ruta }: { ruta: string }) {
             aria-current={activa ? 'page' : undefined}
             onClick={() => navegar(item.ruta)}
           >
-            <span className="nav__icono">
-              <img src={item.icono} alt="" />
-            </span>
+            <span className="nav__icono" style={{ '--icono': `url("${item.icono}")` } as CSSProperties} aria-hidden="true" />
             {item.etiqueta}
           </button>
         )
