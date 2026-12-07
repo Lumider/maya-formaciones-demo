@@ -129,19 +129,22 @@ export function SimuladorFormacion({ id }: { id: string }) {
                     : `De ${etiquetaCampana(e.desde)} a ${etiquetaCampana(e.hasta)} · ${e.campanas} campañas`}
                 </p>
                 <p className="plan__meta">Cierra con {e.metaActivas} activas</p>
-                <ul className="plan__campanas" aria-label="Activas por campaña">
-                  {e.porCampana.map((c) => (
-                    <li key={c.campana}>
-                      <span className="plan__campana">{etiquetaCampana(c.campana)}</span>
-                      <span>
-                        <b>{c.meta} activas</b>
-                        {c.hoy > 0 && `Repiten ${c.repiten}`}
-                        {c.reactivar > 0 && ` · reactiva ${c.reactivar}`}
-                        {c.nuevas > 0 && `${c.hoy > 0 ? ' · ' : ''}suma ${c.nuevas} ${c.nuevas === 1 ? 'nueva' : 'nuevas'}`}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <details className="plan__desglose">
+                  <summary>Ver campaña por campaña</summary>
+                  <ul className="plan__campanas" aria-label="Activas por campaña">
+                    {e.porCampana.map((c) => (
+                      <li key={c.campana}>
+                        <span className="plan__campana">{etiquetaCampana(c.campana)}</span>
+                        <span>
+                          <b>{c.meta} activas</b>
+                          {c.hoy > 0 && `Repiten ${c.repiten}`}
+                          {c.reactivar > 0 && ` · reactiva ${c.reactivar}`}
+                          {c.nuevas > 0 && `${c.hoy > 0 ? ' · ' : ''}suma ${c.nuevas} ${c.nuevas === 1 ? 'nueva' : 'nuevas'}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
                 <p>En esta etapa ella ganaría {dineroLocal(e.ganancia)}*</p>
                 {voces && (
                   <>

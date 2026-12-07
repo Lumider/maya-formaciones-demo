@@ -285,13 +285,18 @@ export const CONFIG = {
      * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial).
      * Montos en dólares, por campaña; en Perú se convierten al tipo de cambio de la demo.
      * TODO validar con Comercial: montos para Perú y metas de activas de C4–C5 y C7–C8
-     * (la lámina solo da la meta al cierre de cada etapa).
+     * (la lámina solo da la meta al cierre de cada etapa). La lámina totaliza la etapa de
+     * Directora en 1.753 USD, pero sus celdas suman 1.653; aquí se usan las celdas.
      */
     plan: {
       /** "Refleja la retención del 80%": activas que repiten pedido de una campaña a la siguiente. */
       retencion: 0.8,
       /** Tope del selector de activas. */
       maxActivas: 40,
+      /** Primeros pedidos que la metodología pide cada campaña (4 desde 2027). */
+      primerosPedidos: 4,
+      /** Cómo se logran: 2 spa faciales por semana, 8 en la campaña. */
+      spaFacial: { porSemana: 2, porCampana: 8 },
       fuentes: {
         incorporaYGana: 'Incorpora y Gana',
         eligeCrecer: 'Elige Crecer',

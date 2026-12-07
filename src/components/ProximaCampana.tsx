@@ -1,3 +1,4 @@
+import { CONFIG } from '../config/demo.config'
 import type { ProximaCampana as Datos } from '../domain/simulador'
 import { etiquetaCampana } from '../domain/simulador'
 
@@ -6,6 +7,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 /** "Composición de activas": qué mantener y cuánto crecer en la próxima campaña. */
 export function ProximaCampana({ datos, tercera }: { datos: Datos; tercera?: string }) {
   const { hoy, meta, repiten, reactivar, nuevas } = datos
+  const { spaFacial } = CONFIG.simulador.plan
   return (
     <section className="proxima" aria-label="Meta de esta campaña">
       <span className="proxima__etiqueta">Esta campaña · {etiquetaCampana(datos.campana)}</span>
@@ -41,6 +43,12 @@ export function ProximaCampana({ datos, tercera }: { datos: Datos; tercera?: str
           </li>
         )}
       </ul>
+      <p className="proxima__como">
+        <b>¿Cómo?</b>
+        {tercera
+          ? `${spaFacial.porSemana} spa faciales por semana contigo: ${spaFacial.porCampana} en la campaña para lograr sus ${plural(nuevas, 'primer pedido', 'primeros pedidos')}.`
+          : `${spaFacial.porSemana} spa faciales por semana con tu Directora: ${spaFacial.porCampana} en la campaña para lograr tus ${plural(nuevas, 'primer pedido', 'primeros pedidos')}.`}
+      </p>
     </section>
   )
 }

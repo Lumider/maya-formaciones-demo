@@ -359,6 +359,16 @@
 .proxima__fila--reactivar {
   border-color: #f0b323;
 }
+.proxima__como {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1c1f28;
+}
+.proxima__como b {
+  display: block;
+  color: #c94e22;
+}
 .proxima__fila--nuevas {
   border-color: #1f6fd0;
 }

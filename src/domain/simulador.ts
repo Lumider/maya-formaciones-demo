@@ -52,7 +52,7 @@ export interface Plan {
  * activas de las primeras campañas, se las salta.
  */
 export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | null): Plan {
-  const { etapas: config, fuentes, retencion } = CONFIG.simulador.plan
+  const { etapas: config, fuentes, retencion, primerosPedidos } = CONFIG.simulador.plan
   const inicio = CONFIG.campana.actual
   const primera = Math.max(0, config.findIndex((e) => e.desde.includes(sigla)))
 
@@ -76,15 +76,18 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     for (let i = saltadas; i < total; i++) {
       // Sin meta en la lámina: se reparte el crecimiento en partes iguales.
       const paso = e.activas[i] ?? Math.round(base + ((final - base) * (i - saltadas + 1)) / campanas)
-      const metaCampana = Math.max(previas, paso)
       const repiten = Math.round(previas * retencion)
+      // Siempre se piden los primeros pedidos de la metodología; si con ellos se supera la meta
+      // de la lámina, la meta sube (ese excedente es el colchón frente a la retención).
+      const metaCampana = Math.max(previas, paso, repiten + primerosPedidos)
+      const nuevas = Math.max(primerosPedidos, metaCampana - previas)
       porCampana.push({
         campana: cursor + i - saltadas,
         hoy: previas,
         meta: metaCampana,
         repiten,
-        reactivar: previas - repiten,
-        nuevas: metaCampana - previas,
+        reactivar: metaCampana - repiten - nuevas,
+        nuevas,
       })
       previas = metaCampana
     }
@@ -107,13 +110,13 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
       desde: cursor,
       hasta: cursor + campanas - 1,
       campanas,
-      metaActivas: final,
+      metaActivas: porCampana[porCampana.length - 1].meta,
       ganancia: desglose.reduce((a, d) => a + d.monto, 0),
       desglose,
       porCampana,
     })
     cursor += campanas
-    base = final
+    base = previas
   })
 
   // Si la meta no se alcanza antes, se sigue sumando ya como Directora.
