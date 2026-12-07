@@ -303,6 +303,8 @@ export const CONFIG = {
         red: 'Ganancia de tu red',
         bonoFnd: 'Bono de Nueva Directora',
       },
+      /** Premios de una vez por etapa: con más o menos campañas no se repiten, se cobran al cierre de la etapa. */
+      fuentesUnicas: ['eligeCrecer', 'bonoFnd'] as FuenteGanancia[],
       etapas: [
         {
           llega: 'cemSenior',
@@ -328,8 +330,8 @@ export const CONFIG = {
     historia: {
       /** Prueba social de la portada (dato de la demo). */
       planesArmados: 1240,
-      /** Opciones de la apuesta "¿en cuántas campañas?"; la última se lee como "más de". */
-      apuestas: [6, 9, 12],
+      /** Opciones de largo del plan ("¿en cuántas campañas quieres ser Directora?"); la metodología lo hace en 9. */
+      campanas: [6, 9, 12],
       /** Etiquetas del contador de ganancia, de menor a mayor. */
       etiquetasGanancia: ['Bien', 'Muy bien', 'Estupendo'],
     },

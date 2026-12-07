@@ -15,6 +15,9 @@ interface Props {
   nivelActual: string
   sueno: Sueno | null
   sonar: (sonido: Sonido) => void
+  /** Largo del plan que eligió (null hasta que elige); el plan ya viene armado con él. */
+  campanasElegidas: number | null
+  onElegirCampanas: (campanas: number) => void
   /** Abre la hoja de requisitos del nivel (índice en CONFIG.niveles). */
   onVerNivel: (indice: number) => void
   onCompartir: () => void
@@ -80,10 +83,9 @@ function useContador(objetivos: number[], activo: boolean) {
  * Reutiliza el mismo plan que la vista detallada; nunca avanza sola.
  */
 export function PlanHistoria(props: Props) {
-  const { plan, nombre, sueno, sonar } = props
+  const { plan, nombre, sueno, sonar, campanasElegidas } = props
   const { historia } = CONFIG.simulador
   const [indice, setIndice] = useState(0)
-  const [apuesta, setApuesta] = useState<number | null>(null)
 
   const inicio = etiquetaCampana(plan.inicio)
   const llegada = etiquetaCampana(plan.llegada)
@@ -108,40 +110,44 @@ export function PlanHistoria(props: Props) {
     ),
   })
 
-  const veredicto =
-    apuesta === null ? null : apuesta === plan.campanas ? '¡Exacto!' : apuesta > plan.campanas ? 'Antes de lo que crees' : 'Un poco más, pero con un plan claro'
+  // El largo elegido arma el plan; el ritmo se compara con el de la metodología (la lámina).
+  const ritmo =
+    plan.campanas < plan.campanasBase ? 'Un ritmo exigente' : plan.campanas > plan.campanasBase ? 'Un ritmo más tranquilo' : 'El ritmo de la metodología'
   pantallas.push({
-    id: 'apuesta',
+    id: 'campanas',
     fondo: 'naranja',
-    bloqueada: apuesta === null,
+    bloqueada: campanasElegidas === null,
     contenido:
-      apuesta === null ? (
+      campanasElegidas === null ? (
         <>
-          <span className="historia__kicker">Una apuesta</span>
-          <h1 className="historia__titulo">¿En cuántas campañas crees que podrías ser Directora?</h1>
-          <div className="historia__opciones" role="group" aria-label="Tu apuesta">
-            {historia.apuestas.map((n) => (
+          <span className="historia__kicker">Tu plan</span>
+          <h1 className="historia__titulo">¿En cuántas campañas quieres ser Directora?</h1>
+          <div className="historia__opciones" role="group" aria-label="Campañas del plan">
+            {historia.campanas.map((n) => (
               <button
                 key={n}
                 className="historia__opcion"
                 onClick={() => {
                   sonar('logro')
-                  setApuesta(n)
+                  props.onElegirCampanas(n)
                 }}
               >
-                {n >= 12 ? `Más de ${n}` : n} campañas
+                {n} campañas
               </button>
             ))}
           </div>
         </>
       ) : (
         <>
-          <span className="historia__kicker">{veredicto}</span>
+          <span className="historia__kicker">{ritmo}</span>
           <p className="historia__texto">Serías Directora en</p>
           <strong className="historia__cifra historia__cifra--texto">{llegada}</strong>
           <p className="historia__texto">
             Empiezas en {inicio} y llegas en <b>{plan.campanas} campañas</b>, paso a paso.
           </p>
+          {plan.campanas !== plan.campanasBase && (
+            <p className="historia__social">La metodología lo hace en {plan.campanasBase} campañas.</p>
+          )}
         </>
       ),
   })

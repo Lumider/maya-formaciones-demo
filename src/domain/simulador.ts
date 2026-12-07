@@ -1,4 +1,4 @@
-import { CONFIG, type FuenteGanancia, type Nivel, type NivelId, type Sigla } from '../config/demo.config'
+import { CONFIG, type EtapaPlanConfig, type FuenteGanancia, type Nivel, type NivelId, type Sigla } from '../config/demo.config'
 import { montoDesdeDolares, montoLocal } from './format'
 
 /** Campaña absoluta (C1 del año actual = 1) → "C4" este año, "C4 (2027)" si cruza de año. */
@@ -40,21 +40,73 @@ export interface Plan {
   /** Primera campaña ya como Directora. */
   llegada: number
   campanas: number
+  /** Campañas que pide la metodología (la lámina) desde donde está hoy; el plan puede elegir otro largo. */
+  campanasBase: number
   etapas: EtapaPlan[]
   proxima: ProximaCampana
   /** Campaña en la que la ganancia acumulada alcanza la meta del sueño; null si no hay meta. */
   campanaMeta: number | null
 }
 
+/** Serie de metas de activas de una etapa: las de la lámina, y donde no hay, crecimiento en partes iguales. */
+function serieActivas(e: EtapaPlanConfig, base: number): number[] {
+  const total = e.activas.length
+  const final = Math.max(base, e.activas[total - 1] ?? base)
+  return e.activas.map((a, i) => a ?? Math.round(base + ((final - base) * (i + 1)) / total))
+}
+
+/** Lee una serie de la lámina en una posición fraccionaria, interpolando entre celdas vecinas. */
+function leer(serie: number[], t: number): number {
+  const i = Math.floor(t)
+  const a = serie[i]
+  const b = serie[Math.min(serie.length - 1, i + 1)]
+  return Math.round(a + (b - a) * (t - i))
+}
+
+/** Reparte n campañas entre las etapas en proporción a su largo en la lámina (mínimo 1 por etapa, suma exacta). */
+function repartir(largos: number[], n: number): number[] {
+  const total = largos.reduce((a, x) => a + x, 0)
+  const exactos = largos.map((l) => (n * l) / total)
+  const reparto = exactos.map((x) => Math.max(1, Math.floor(x)))
+  // Lo que falta (o sobra) se ajusta por mayor (o menor) resto.
+  const restos = exactos.map((x, i) => ({ i, resto: x - reparto[i] }))
+  let faltan = n - reparto.reduce((a, x) => a + x, 0)
+  for (const { i } of [...restos].sort((a, b) => b.resto - a.resto)) {
+    if (faltan <= 0) break
+    reparto[i]++
+    faltan--
+  }
+  for (const { i } of [...restos].sort((a, b) => a.resto - b.resto)) {
+    if (faltan >= 0) break
+    if (reparto[i] > 1) {
+      reparto[i]--
+      faltan++
+    }
+  }
+  return reparto
+}
+
 /**
- * Arma el plan de 9 campañas hasta Directora a partir del estatus y de las activas de hoy.
- * Quien ya es Consultora Emprendedora Senior entra en la segunda etapa; quien ya tiene las
- * activas de las primeras campañas, se las salta.
+ * Arma el plan hasta Directora a partir del estatus y de las activas de hoy.
+ * La lámina son 9 campañas; quien ya es Consultora Emprendedora Senior entra en la segunda
+ * etapa y quien ya tiene las activas de las primeras campañas, se las salta.
+ * Con `campanasElegidas` el plan se estira o se comprime a ese largo: las metas de activas y
+ * las ganancias por campaña se leen de la lámina interpolando, y los premios de una vez por
+ * etapa (Elige Crecer, bono) se cobran al cierre de la etapa.
  */
-export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | null): Plan {
-  const { etapas: config, fuentes, retencion, primerosPedidos } = CONFIG.simulador.plan
+export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | null, campanasElegidas: number | null = null): Plan {
+  const { etapas: config, fuentes, fuentesUnicas, retencion, primerosPedidos } = CONFIG.simulador.plan
   const inicio = CONFIG.campana.actual
   const primera = Math.max(0, config.findIndex((e) => e.desde.includes(sigla)))
+  const recorrido = config.slice(primera)
+  const idsFuente = Object.keys(fuentes) as FuenteGanancia[]
+
+  // Solo en la etapa de partida: campañas cuya meta de activas ya cumple (deja al menos una).
+  const totalPartida = recorrido[0].activas.length
+  const saltadasPartida = Math.min(totalPartida - 1, serieActivas(recorrido[0], activasHoy).filter((a) => a <= activasHoy).length)
+  const largos = recorrido.map((e, n) => e.activas.length - (n === 0 ? saltadasPartida : 0))
+  const campanasBase = largos.reduce((a, x) => a + x, 0)
+  const reparto = campanasElegidas !== null && campanasElegidas !== campanasBase ? repartir(largos, campanasElegidas) : largos
 
   const etapas: EtapaPlan[] = []
   // Activas con las que se llega a cada campaña: las de hoy y luego la meta de la anterior.
@@ -64,25 +116,31 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
   let acumulado = 0
   let campanaMeta: number | null = null
 
-  config.slice(primera).forEach((e, n) => {
+  recorrido.forEach((e, n) => {
     const total = e.activas.length
-    const final = Math.max(base, e.activas[total - 1] ?? base)
-    // Solo en la etapa de partida: campañas cuya meta de activas ya cumple (deja al menos una).
-    // Si la lámina no da la meta de una campaña, se toma la implícita (crecimiento repartido en partes iguales).
-    const metaImplicita = (i: number) => e.activas[i] ?? Math.round(base + ((final - base) * (i + 1)) / total)
-    const saltadas = n === 0 ? Math.min(total - 1, e.activas.filter((_, i) => metaImplicita(i) <= activasHoy).length) : 0
-    const campanas = total - saltadas
+    const saltadas = n === 0 ? saltadasPartida : 0
+    const largo = largos[n]
+    const campanas = reparto[n]
+    const serie = serieActivas(e, base)
+    // Posición en la lámina de cada campaña del plan; con el largo de la lámina, las celdas tal cual.
+    const posicion = (j: number) => (campanas === 1 ? total - 1 : saltadas + (j * (largo - 1)) / (campanas - 1))
+    const celda = (fuente: FuenteGanancia, j: number) =>
+      fuentesUnicas.includes(fuente)
+        ? j === campanas - 1
+          ? e.ganancias[fuente].slice(saltadas).reduce((a, x) => a + x, 0)
+          : 0
+        : leer(e.ganancias[fuente], posicion(j))
+
     const porCampana: ProximaCampana[] = []
-    for (let i = saltadas; i < total; i++) {
-      // Sin meta en la lámina: se reparte el crecimiento en partes iguales.
-      const paso = e.activas[i] ?? Math.round(base + ((final - base) * (i - saltadas + 1)) / campanas)
+    for (let j = 0; j < campanas; j++) {
+      const paso = leer(serie, posicion(j))
       const repiten = Math.round(previas * retencion)
       // Siempre se piden los primeros pedidos de la metodología; si con ellos se supera la meta
       // de la lámina, la meta sube (ese excedente es el colchón frente a la retención).
       const metaCampana = Math.max(previas, paso, repiten + primerosPedidos)
       const nuevas = Math.max(primerosPedidos, metaCampana - previas)
       porCampana.push({
-        campana: cursor + i - saltadas,
+        campana: cursor + j,
         hoy: previas,
         meta: metaCampana,
         repiten,
@@ -91,17 +149,18 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
       })
       previas = metaCampana
     }
-    const desglose = (Object.keys(fuentes) as FuenteGanancia[])
-      .map((fuente) => ({
+    const porFuente = idsFuente.map((fuente) => ({ fuente, celdas: Array.from({ length: campanas }, (_, j) => celda(fuente, j)) }))
+    const desglose = porFuente
+      .map(({ fuente, celdas }) => ({
         fuente,
         etiqueta: fuentes[fuente],
-        monto: montoDesdeDolares(e.ganancias[fuente].slice(saltadas).reduce((a, x) => a + x, 0)),
+        monto: montoDesdeDolares(celdas.reduce((a, x) => a + x, 0)),
       }))
       .filter((d) => d.monto > 0)
-    for (let i = saltadas; i < total; i++) {
-      const deLaCampana = (Object.keys(fuentes) as FuenteGanancia[]).reduce((a, f) => a + e.ganancias[f][i], 0)
+    for (let j = 0; j < campanas; j++) {
+      const deLaCampana = porFuente.reduce((a, f) => a + f.celdas[j], 0)
       acumulado += montoDesdeDolares(deLaCampana)
-      if (campanaMeta === null && meta !== null && acumulado >= meta) campanaMeta = cursor + i - saltadas
+      if (campanaMeta === null && meta !== null && acumulado >= meta) campanaMeta = cursor + j
     }
     const indiceNivel = CONFIG.niveles.findIndex((x) => x.id === e.llega)
     etapas.push({
@@ -125,7 +184,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
   }
 
   const proxima = etapas[0].porCampana[0]
-  return { inicio, llegada: cursor, campanas: cursor - inicio, etapas, proxima, campanaMeta }
+  return { inicio, llegada: cursor, campanas: cursor - inicio, campanasBase, etapas, proxima, campanaMeta }
 }
 
 /** Estatus desde el que parte el plan de una candidata o emprendedora, según su nivel. */

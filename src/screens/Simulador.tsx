@@ -23,6 +23,8 @@ import trofeoSueno from '../assets/figma/mi-carrera-sin/award.png'
 export function Simulador() {
   const { sigla, perfil, mio, sesion, directoraMadre, sonar, dejarBorrador } = useDemo()
   const [activas, setActivas] = useState<number | null>(null)
+  // Largo del plan que elige en la historia; null hasta que elige (se arma con el de la lámina).
+  const [campanas, setCampanas] = useState<number | null>(null)
   // Primero el plan se cuenta como historia; "Ver mi plan completo" abre la vista detallada.
   const [vista, setVista] = useState<'historia' | 'plan'>('historia')
   const [nivelAbierto, setNivelAbierto] = useState<number | null>(null)
@@ -47,13 +49,18 @@ export function Simulador() {
           // Ver el plan armado es el logro del simulador: se celebra.
           sonar('logro')
           setActivas(n)
+          setCampanas(null)
           setVista('historia')
         }}
       />
     )
   }
 
-  const plan = simularPlan(sigla, activas, sueno?.monto ?? null)
+  const plan = simularPlan(sigla, activas, sueno?.monto ?? null, campanas)
+  const cambiarPlan = () => {
+    setActivas(null)
+    setCampanas(null)
+  }
 
   // El mensaje a la Directora lleva el plan resumido; se deja listo en el chat.
   const compartirConDirectora = () => {
@@ -74,13 +81,15 @@ export function Simulador() {
           nivelActual={nivelActual.nombre}
           sueno={sueno}
           sonar={sonar}
+          campanasElegidas={campanas}
+          onElegirCampanas={setCampanas}
           onVerNivel={setNivelAbierto}
           onCompartir={compartirConDirectora}
           onVerPlan={() => {
             sonar('avance')
             setVista('plan')
           }}
-          onCambiar={() => setActivas(null)}
+          onCambiar={cambiarPlan}
           onSalir={() => navegar(RUTAS.miCarrera)}
         />
         {nivelAbierto !== null && (
@@ -201,7 +210,7 @@ export function Simulador() {
       <div className="simulador__acciones">
         <p>No vas sola: arma este plan con tu Directora.</p>
         <fry-button hierarchy="primary" full-width icon-left="whatsapp-outline" text="Habla con tu Directora" onfryClick={hablarConDirectora} />
-        <fry-button hierarchy="secondary" full-width text="Cambiar mi plan" onfryClick={() => setActivas(null)} />
+        <fry-button hierarchy="secondary" full-width text="Cambiar mi plan" onfryClick={cambiarPlan} />
       </div>
       <NotaLegal tipo="simulador" />
 
