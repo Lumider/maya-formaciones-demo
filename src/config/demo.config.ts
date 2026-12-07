@@ -65,6 +65,16 @@ export interface Metricas {
 }
 
 /** Candidata del grupo de una Directora Junior o Senior (Parte B). */
+export type FuenteGanancia = 'incorporaYGana' | 'eligeCrecer' | 'red' | 'bonoFnd'
+/** Etapa del plan de 9 campañas: nivel al que se llega, meta de activas y ganancia por campaña (USD). */
+export interface EtapaPlanConfig {
+  llega: NivelId
+  /** Estatus que empiezan el plan en esta etapa. */
+  desde: Sigla[]
+  /** Meta de activas al cierre de cada campaña; null = la lámina no la indica. */
+  activas: (number | null)[]
+  ganancias: Record<FuenteGanancia, number[]>
+}
 export interface Candidata extends Metricas {
   id: string
   nombre: string
@@ -245,8 +255,6 @@ export const CONFIG = {
   simulador: {
     anioActual: HOY.anio,
     campanasPorAnio: 13,
-    /** Campañas de inicio que se ofrecen, contadas desde la campaña actual. */
-    inicios: ['Esta campaña', 'La próxima', 'En dos campañas'],
     /**
      * Simulador de formación: qué hace la candidata y qué le toca a su Directora en cada etapa
      * (dicho a la Directora y, para la vista de la Líder, en tercera persona).
@@ -274,26 +282,43 @@ export const CONFIG = {
       },
     } as Partial<Record<NivelId, { ella: string; tu: string; suDirectora: string }>>,
     /**
-     * Por perfil: los tres ritmos (campañas totales hasta Directora) y cuántas campañas
-     * toma llegar a cada nivel en cada ritmo.
+     * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial).
+     * Montos en dólares, por campaña; en Perú se convierten al tipo de cambio de la demo.
+     * TODO validar con Comercial: montos para Perú y metas de activas de C4–C5 y C7–C8
+     * (la lámina solo da la meta al cierre de cada etapa).
      */
-    planes: {
-      CNS: {
-        10: { cem: 1, cemSenior: 3, aspirante: 3, directora: 3 },
-        12: { cem: 2, cemSenior: 4, aspirante: 3, directora: 3 },
-        14: { cem: 2, cemSenior: 4, aspirante: 4, directora: 4 },
+    plan: {
+      /** "Refleja la retención del 80%": activas que repiten pedido de una campaña a la siguiente. */
+      retencion: 0.8,
+      /** Tope del selector de activas. */
+      maxActivas: 40,
+      fuentes: {
+        incorporaYGana: 'Incorpora y Gana',
+        eligeCrecer: 'Elige Crecer',
+        red: 'Ganancia de tu red',
+        bonoFnd: 'Bono de Nueva Directora',
       },
-      CEM: {
-        9: { cemSenior: 3, aspirante: 3, directora: 3 },
-        11: { cemSenior: 4, aspirante: 4, directora: 3 },
-        13: { cemSenior: 5, aspirante: 4, directora: 4 },
-      },
-      CES: {
-        6: { aspirante: 3, directora: 3 },
-        8: { aspirante: 5, directora: 3 },
-        10: { aspirante: 6, directora: 4 },
-      },
-    } as Partial<Record<Sigla, Record<number, Partial<Record<NivelId, number>>>>>,
+      etapas: [
+        {
+          llega: 'cemSenior',
+          desde: ['CNS', 'CEM'],
+          activas: [5, 8, 13],
+          ganancias: { incorporaYGana: [60, 120, 180], eligeCrecer: [0, 0, 200], red: [0, 0, 58], bonoFnd: [0, 0, 0] },
+        },
+        {
+          llega: 'aspirante',
+          desde: ['CES'],
+          activas: [null, null, 21],
+          ganancias: { incorporaYGana: [180, 180, 180], eligeCrecer: [0, 0, 200], red: [77, 92, 104], bonoFnd: [0, 0, 0] },
+        },
+        {
+          llega: 'directora',
+          desde: [],
+          activas: [null, null, 30],
+          ganancias: { incorporaYGana: [180, 180, 180], eligeCrecer: [0, 0, 200], red: [180, 307, 326], bonoFnd: [0, 0, 100] },
+        },
+      ] as EtapaPlanConfig[],
+    },
   },
 
   legales: {

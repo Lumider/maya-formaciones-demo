@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NotaLegal } from '../components/NotaLegal'
-import { PreguntasPlan } from '../components/PreguntasPlan'
+import { PreguntaActivas } from '../components/PreguntaActivas'
+import { ProximaCampana } from '../components/ProximaCampana'
 import { CONFIG } from '../config/demo.config'
 import { indiceNivel } from '../domain/carrera'
 import { dinero, dineroLocal } from '../domain/format'
@@ -14,13 +15,13 @@ import trofeo from '../assets/figma/mi-carrera-sin/node-trophy.svg'
 import trofeoSueno from '../assets/figma/mi-carrera-sin/award.png'
 
 /**
- * Simulador de carrera para Emprendedoras (CNS, CEM, CEM Senior).
- * Pensado para usuarias poco digitales: una pregunta por pantalla, opciones grandes,
- * nada que escribir y sin volver a pedir lo que Maya ya sabe (nivel y sueño).
+ * Simulador de carrera para Emprendedoras (CNS, CEM, CEM Senior): el plan de 9 campañas.
+ * Pensado para usuarias poco digitales: una sola pregunta (sus activas de hoy), botones
+ * grandes, nada que escribir y sin volver a pedir lo que Maya ya sabe (nivel y sueño).
  */
 export function Simulador() {
   const { sigla, perfil, mio, sonar } = useDemo()
-  const [eleccion, setEleccion] = useState<{ ritmo: number; inicio: number } | null>(null)
+  const [activas, setActivas] = useState<number | null>(null)
   const [nivelAbierto, setNivelAbierto] = useState<number | null>(null)
 
   const nivelActual = CONFIG.niveles[indiceNivel(perfil)]
@@ -30,26 +31,25 @@ export function Simulador() {
     navegar(RUTAS.chatDirectora)
   }
 
-  if (!eleccion) {
+  if (activas === null) {
     return (
-      <PreguntasPlan
-        sigla={sigla}
-        preguntaRitmo="¿En cuántas campañas quieres llegar a Directora?"
-        preguntaInicio="¿Cuándo quieres empezar?"
-        ayudaInicio={`Hoy estamos en la campaña C${CONFIG.campana.actual}. Empezar ahora cuenta.`}
+      <PreguntaActivas
+        pregunta="¿Cuántas activas tienes hoy en tu grupo?"
+        ayuda="Activas son las consultoras de tu grupo que pasaron pedido esta campaña. Si no tienes ninguna, deja 0."
+        inicial={perfil.campana.activasGrupo}
         textoFinal="Ver mi plan"
         sonar={sonar}
         onSalir={() => navegar(RUTAS.miCarrera)}
-        onListo={(ritmo, inicio) => {
+        onListo={(n) => {
           // Ver el plan armado es el logro del simulador: se celebra.
           sonar('logro')
-          setEleccion({ ritmo, inicio })
+          setActivas(n)
         }}
       />
     )
   }
 
-  const plan = simularPlan(perfil, eleccion.ritmo, eleccion.inicio, sueno?.monto ?? null)
+  const plan = simularPlan(sigla, activas, sueno?.monto ?? null)
 
   return (
     <div className="simulador">
@@ -65,6 +65,8 @@ export function Simulador() {
       <p className="simulador__ayuda">
         Empiezas en {etiquetaCampana(plan.inicio)} y llegas en {plan.campanas} campañas, paso a paso.
       </p>
+
+      <ProximaCampana datos={plan.proxima} />
 
       <ol className="plan">
         <li className="plan__paso plan__paso--hoy">
@@ -90,7 +92,19 @@ export function Simulador() {
                     ? `${etiquetaCampana(e.desde)} · 1 campaña`
                     : `De ${etiquetaCampana(e.desde)} a ${etiquetaCampana(e.hasta)} · ${e.campanas} campañas`}
                 </p>
-                <p>Mientras tanto ganarías {dinero(e.ganancia)} por campaña*</p>
+                <p className="plan__meta">Cierra con {e.metaActivas} activas</p>
+                <p>En esta etapa ganarías {dineroLocal(e.ganancia)}*</p>
+                <details className="plan__desglose">
+                  <summary>Ver de dónde sale</summary>
+                  <ul>
+                    {e.desglose.map((d) => (
+                      <li key={d.fuente}>
+                        <span>{d.etiqueta}</span>
+                        <span>{dineroLocal(d.monto)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
                 <button className="plan__enlace" onClick={() => {
                     sonar('abrir')
                     setNivelAbierto(e.indiceNivel)
@@ -127,7 +141,7 @@ export function Simulador() {
       <div className="simulador__acciones">
         <p>No vas sola: arma este plan con tu Directora.</p>
         <fry-button hierarchy="primary" full-width icon-left="whatsapp-outline" text="Habla con tu Directora" onfryClick={hablarConDirectora} />
-        <fry-button hierarchy="secondary" full-width text="Cambiar mi plan" onfryClick={() => setEleccion(null)} />
+        <fry-button hierarchy="secondary" full-width text="Cambiar mi plan" onfryClick={() => setActivas(null)} />
       </div>
       <NotaLegal tipo="simulador" />
 

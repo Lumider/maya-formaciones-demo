@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { EtiquetaPotencial } from '../components/EtiquetaPotencial'
 import { NotaLegal } from '../components/NotaLegal'
-import { PreguntasPlan } from '../components/PreguntasPlan'
+import { PreguntaActivas } from '../components/PreguntaActivas'
+import { ProximaCampana } from '../components/ProximaCampana'
 import { CONFIG, type NivelId } from '../config/demo.config'
 import { candidatasDe } from '../domain/formaciones'
-import { dinero } from '../domain/format'
+import { dinero, dineroLocal } from '../domain/format'
 import { primerNombre, type Potencial } from '../domain/potencial'
 import { etiquetaCampana, siglaDeNivel, simularPlan } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
@@ -18,6 +19,8 @@ interface Caso {
   nivel: NivelId
   nombreNivel: string
   potencial: Potencial
+  /** Activas que Maya ya registra de ella. */
+  activas: number
   rutaVolver: string
   /** Chat simulado en el que se comparte el plan. */
   chat: { id: string; ruta: string; con: string }
@@ -33,6 +36,7 @@ function useCaso(id: string): Caso | null {
     nivel: c.nivel,
     nombreNivel: c.nombreNivel,
     potencial: c.potencial,
+    activas: c.activas,
     rutaVolver: RUTAS.formaciones,
     chat: { id: `candidata:${c.id}`, ruta: RUTAS.chatCandidata + c.id, con: primerNombre(c.nombre) },
   }
@@ -45,7 +49,7 @@ function useCaso(id: string): Caso | null {
 export function SimuladorFormacion({ id }: { id: string }) {
   const { dejarBorrador } = useDemo()
   const caso = useCaso(id)
-  const [eleccion, setEleccion] = useState<{ ritmo: number; inicio: number } | null>(null)
+  const [activas, setActivas] = useState<number | null>(null)
 
   useEffect(() => {
     if (!caso) navegar(RUTAS.inicio, { reemplazar: true })
@@ -55,10 +59,9 @@ export function SimuladorFormacion({ id }: { id: string }) {
   const corto = primerNombre(caso.nombre)
   const sigla = siglaDeNivel(caso.nivel)
 
-  if (!eleccion) {
+  if (activas === null) {
     return (
-      <PreguntasPlan
-        sigla={sigla}
+      <PreguntaActivas
         encabezado={
           <div className="simulada">
             <div>
@@ -68,17 +71,17 @@ export function SimuladorFormacion({ id }: { id: string }) {
             <EtiquetaPotencial potencial={caso.potencial} />
           </div>
         }
-        preguntaRitmo={`¿En cuántas campañas quieres formar a ${corto}?`}
-        preguntaInicio="¿En qué campaña empiezan?"
-        ayudaInicio={`Hoy estamos en la campaña C${CONFIG.campana.actual}. El semillero puede ser esta misma semana.`}
+        pregunta={`¿Cuántas activas tiene ${corto} hoy?`}
+        ayuda="Activas son las consultoras de su grupo que pasaron pedido esta campaña. Maya ya trae su dato; corrígelo si cambió."
+        inicial={caso.activas}
         textoFinal="Ver su plan"
         onSalir={() => navegar(caso.rutaVolver)}
-        onListo={(ritmo, inicio) => setEleccion({ ritmo, inicio })}
+        onListo={setActivas}
       />
     )
   }
 
-  const plan = simularPlan({ sigla, gananciaActual: null }, eleccion.ritmo, eleccion.inicio, null)
+  const plan = simularPlan(sigla, activas, null)
   const llegada = etiquetaCampana(plan.llegada)
 
   // El mensaje va a la candidata. Nunca menciona el bono.
@@ -107,6 +110,8 @@ export function SimuladorFormacion({ id }: { id: string }) {
         Empezando en {etiquetaCampana(plan.inicio)}, su formación toma {plan.campanas} campañas con tu acompañamiento.
       </p>
 
+      <ProximaCampana datos={plan.proxima} tercera={corto} />
+
       <ol className="plan">
         {plan.etapas.map((e) => {
           const esMeta = e.nivel.id === 'directora'
@@ -123,6 +128,8 @@ export function SimuladorFormacion({ id }: { id: string }) {
                     ? `${etiquetaCampana(e.desde)} · 1 campaña`
                     : `De ${etiquetaCampana(e.desde)} a ${etiquetaCampana(e.hasta)} · ${e.campanas} campañas`}
                 </p>
+                <p className="plan__meta">Cierra con {e.metaActivas} activas</p>
+                <p>En esta etapa ella ganaría {dineroLocal(e.ganancia)}*</p>
                 {voces && (
                   <>
                     <p className="plan__voz">
@@ -162,8 +169,9 @@ export function SimuladorFormacion({ id }: { id: string }) {
           text={`Compartir este plan con ${caso.chat.con}`}
           onfryClick={compartir}
         />
-        <fry-button hierarchy="secondary" full-width text="Cambiar campañas" onfryClick={() => setEleccion(null)} />
+        <fry-button hierarchy="secondary" full-width text="Cambiar sus activas" onfryClick={() => setActivas(null)} />
       </div>
+      <NotaLegal tipo="simulador" />
       <NotaLegal tipo="bono" />
     </div>
   )

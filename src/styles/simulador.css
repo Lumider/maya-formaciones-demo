@@ -257,3 +257,141 @@
   line-height: 20px;
   color: #311d00;
 }
+
+/* Pregunta única: contador de activas con botones grandes */
+.contador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 20px 16px;
+  border: 2px solid var(--c-borde);
+  border-radius: 24px;
+  background: #fff;
+}
+.contador__boton {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #c94e22;
+  color: #fff;
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 600;
+}
+.contador__boton:disabled {
+  background: var(--c-borde);
+  color: var(--c-texto-sutil);
+}
+.contador__boton:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.contador__valor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--c-texto-suave);
+}
+.contador__valor b {
+  font-size: 56px;
+  line-height: 60px;
+  color: var(--c-texto);
+}
+
+/* Composición de activas de la próxima campaña */
+.proxima {
+  padding: 16px;
+  border: 1px solid #e78a6a;
+  border-radius: 16px;
+  background: #fde4da;
+}
+.proxima__etiqueta {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #a83c18;
+}
+.proxima h2 {
+  margin: 2px 0 12px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.proxima ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.proxima__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border-left: 4px solid;
+}
+.proxima__fila > b {
+  flex: none;
+  min-width: 32px;
+  font-size: 24px;
+  line-height: 28px;
+  text-align: center;
+}
+.proxima__fila span {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-texto-suave);
+}
+.proxima__fila span b {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--c-texto);
+}
+.proxima__fila--repiten {
+  border-color: #7fb23a;
+}
+.proxima__fila--reactivar {
+  border-color: #f0b323;
+}
+.proxima__fila--nuevas {
+  border-color: #1f6fd0;
+}
+
+/* Meta de activas y ganancia de cada etapa */
+.plan__meta {
+  font-weight: 600;
+  color: var(--c-texto);
+}
+.plan__desglose {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.plan__desglose summary {
+  width: fit-content;
+  color: #c94e22;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  list-style: none;
+}
+.plan__desglose summary::-webkit-details-marker {
+  display: none;
+}
+.plan__desglose ul {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f7f3ee;
+}
+.plan__desglose li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
