@@ -324,6 +324,15 @@ export const CONFIG = {
         },
       ] as EtapaPlanConfig[],
     },
+    /** El plan contado como historia (una idea por pantalla). */
+    historia: {
+      /** Prueba social de la portada (dato de la demo). */
+      planesArmados: 1240,
+      /** Opciones de la apuesta "¿en cuántas campañas?"; la última se lee como "más de". */
+      apuestas: [6, 9, 12],
+      /** Etiquetas del contador de ganancia, de menor a mayor. */
+      etiquetasGanancia: ['Bien', 'Muy bien', 'Estupendo'],
+    },
   },
 
   legales: {

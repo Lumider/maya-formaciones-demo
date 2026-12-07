@@ -5,21 +5,24 @@ import { useDemo } from '../state/store'
 
 /** "Habla con tu Directora": chat simulado con la Directora madre de la Emprendedora. */
 export function ChatDirectora() {
-  const { sesion, perfil, mio, directoraMadre, sonar } = useDemo()
+  const { sesion, perfil, mio, directoraMadre, borrador, dejarBorrador, sonar } = useDemo()
+  // Si viene del simulador, el mensaje ya trae el plan armado.
+  const mensaje =
+    borrador?.chat === 'directora'
+      ? borrador.texto
+      : mensajeADirectora({ nombre: sesion?.nombre ?? '', directora: directoraMadre, perfil, sueno: mio.sueno })
   return (
     <ChatSimulado
       chatId="directora"
       contacto={directoraMadre}
       subtitulo="Tu Directora"
-      mensaje={mensajeADirectora({
-        nombre: sesion?.nombre ?? '',
-        directora: directoraMadre,
-        perfil,
-        sueno: mio.sueno,
-      })}
+      mensaje={mensaje}
       respuesta={respuestaDeDirectora({ nombre: sesion?.nombre ?? '', perfil, sueno: mio.sueno })}
       etiquetaVolver="Volver a Mi carrera"
-      onVolver={() => navegar(RUTAS.miCarrera)}
+      onVolver={() => {
+        dejarBorrador(null)
+        navegar(RUTAS.miCarrera)
+      }}
       alEnviar={() => sonar('enviar')}
     />
   )

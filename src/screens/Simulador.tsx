@@ -9,6 +9,7 @@ import { etiquetaCampana, simularPlan } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import { HojaNivel } from './carrera/HojaNivel'
+import { PlanHistoria } from './PlanHistoria'
 import estrella from '../assets/figma/mi-carrera-sin/node-star-white.svg'
 import check from '../assets/figma/mi-carrera-sin/node-check-white.svg'
 import trofeo from '../assets/figma/mi-carrera-sin/node-trophy.svg'
@@ -20,8 +21,10 @@ import trofeoSueno from '../assets/figma/mi-carrera-sin/award.png'
  * grandes, nada que escribir y sin volver a pedir lo que Maya ya sabe (nivel y sueño).
  */
 export function Simulador() {
-  const { sigla, perfil, mio, sonar } = useDemo()
+  const { sigla, perfil, mio, sesion, directoraMadre, sonar, dejarBorrador } = useDemo()
   const [activas, setActivas] = useState<number | null>(null)
+  // Primero el plan se cuenta como historia; "Ver mi plan completo" abre la vista detallada.
+  const [vista, setVista] = useState<'historia' | 'plan'>('historia')
   const [nivelAbierto, setNivelAbierto] = useState<number | null>(null)
 
   const nivelActual = CONFIG.niveles[indiceNivel(perfil)]
@@ -44,6 +47,7 @@ export function Simulador() {
           // Ver el plan armado es el logro del simulador: se celebra.
           sonar('logro')
           setActivas(n)
+          setVista('historia')
         }}
       />
     )
@@ -51,10 +55,50 @@ export function Simulador() {
 
   const plan = simularPlan(sigla, activas, sueno?.monto ?? null)
 
+  // El mensaje a la Directora lleva el plan resumido; se deja listo en el chat.
+  const compartirConDirectora = () => {
+    sonar('enviar')
+    dejarBorrador({
+      chat: 'directora',
+      texto: `Hola ${directoraMadre} 👋 Soy ${sesion?.nombre ?? ''}. Armé mi plan en Maya: sería Directora en ${etiquetaCampana(plan.llegada)}, en ${plan.campanas} campañas desde ${etiquetaCampana(plan.inicio)}. Esta campaña paso de ${plan.proxima.hoy} a ${plan.proxima.meta} activas. ¿Lo armamos juntas? Dime cuándo podemos conversar.`,
+    })
+    navegar(RUTAS.chatDirectora)
+  }
+
+  if (vista === 'historia') {
+    return (
+      <>
+        <PlanHistoria
+          plan={plan}
+          nombre={sesion?.nombre ?? ''}
+          nivelActual={nivelActual.nombre}
+          sueno={sueno}
+          sonar={sonar}
+          onVerNivel={setNivelAbierto}
+          onCompartir={compartirConDirectora}
+          onVerPlan={() => {
+            sonar('avance')
+            setVista('plan')
+          }}
+          onCambiar={() => setActivas(null)}
+          onSalir={() => navegar(RUTAS.miCarrera)}
+        />
+        {nivelAbierto !== null && (
+          <HojaNivel
+            indice={nivelAbierto}
+            onCambiar={setNivelAbierto}
+            onCerrar={() => setNivelAbierto(null)}
+            onHablar={hablarConDirectora}
+          />
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="simulador">
       <div className="simulador__barra">
-        <button className="regresar" onClick={() => navegar(RUTAS.miCarrera)}>
+        <button className="regresar" onClick={() => setVista('historia')}>
           <fry-icon name="chevron-left-outline" size="16" />
           Regresar
         </button>
