@@ -395,3 +395,33 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+/* Meta de activas de cada campaña de la etapa */
+.plan__campanas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.plan__campanas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f7f3ee;
+  font-size: 12px;
+  line-height: 16px;
+}
+.plan__campana {
+  flex: none;
+  width: 72px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--c-naranja-oscuro);
+}
+.plan__campanas li b {
+  font-size: 14px;
+  line-height: 20px;
+}

@@ -21,6 +21,8 @@ export interface EtapaPlan {
   /** Ganancia de toda la etapa, ya en la moneda del país. */
   ganancia: number
   desglose: { fuente: FuenteGanancia; etiqueta: string; monto: number }[]
+  /** Meta de activas de cada campaña de la etapa, con su composición. */
+  porCampana: ProximaCampana[]
 }
 
 /** Composición de activas de la próxima campaña: mantener (repiten + reactivar) y crecer (nuevas). */
@@ -55,7 +57,8 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
   const primera = Math.max(0, config.findIndex((e) => e.desde.includes(sigla)))
 
   const etapas: EtapaPlan[] = []
-  const metasPorCampana: number[] = []
+  // Activas con las que se llega a cada campaña: las de hoy y luego la meta de la anterior.
+  let previas = activasHoy
   let cursor = inicio
   let base = activasHoy
   let acumulado = 0
@@ -67,10 +70,21 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     // Solo en la etapa de partida: campañas cuya meta de activas ya cumple (deja al menos una).
     const saltadas = n === 0 ? Math.min(total - 1, e.activas.filter((a) => a !== null && a <= activasHoy).length) : 0
     const campanas = total - saltadas
+    const porCampana: ProximaCampana[] = []
     for (let i = saltadas; i < total; i++) {
       // Sin meta en la lámina: se reparte el crecimiento en partes iguales.
       const paso = e.activas[i] ?? Math.round(base + ((final - base) * (i - saltadas + 1)) / campanas)
-      metasPorCampana.push(Math.max(activasHoy, paso))
+      const metaCampana = Math.max(previas, paso)
+      const repiten = Math.round(previas * retencion)
+      porCampana.push({
+        campana: cursor + i - saltadas,
+        hoy: previas,
+        meta: metaCampana,
+        repiten,
+        reactivar: previas - repiten,
+        nuevas: metaCampana - previas,
+      })
+      previas = metaCampana
     }
     const desglose = (Object.keys(fuentes) as FuenteGanancia[])
       .map((fuente) => ({
@@ -94,6 +108,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
       metaActivas: final,
       ganancia: desglose.reduce((a, d) => a + d.monto, 0),
       desglose,
+      porCampana,
     })
     cursor += campanas
     base = final
@@ -104,15 +119,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     campanaMeta = cursor + Math.ceil((meta - acumulado) / montoLocal(CONFIG.gananciaDirectora)) - 1
   }
 
-  const repiten = Math.round(activasHoy * retencion)
-  const proxima: ProximaCampana = {
-    campana: inicio,
-    hoy: activasHoy,
-    meta: metasPorCampana[0],
-    repiten,
-    reactivar: activasHoy - repiten,
-    nuevas: Math.max(0, metasPorCampana[0] - activasHoy),
-  }
+  const proxima = etapas[0].porCampana[0]
   return { inicio, llegada: cursor, campanas: cursor - inicio, etapas, proxima, campanaMeta }
 }
 
