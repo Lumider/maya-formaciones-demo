@@ -68,7 +68,9 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     const total = e.activas.length
     const final = Math.max(base, e.activas[total - 1] ?? base)
     // Solo en la etapa de partida: campañas cuya meta de activas ya cumple (deja al menos una).
-    const saltadas = n === 0 ? Math.min(total - 1, e.activas.filter((a) => a !== null && a <= activasHoy).length) : 0
+    // Si la lámina no da la meta de una campaña, se toma la implícita (crecimiento repartido en partes iguales).
+    const metaImplicita = (i: number) => e.activas[i] ?? Math.round(base + ((final - base) * (i + 1)) / total)
+    const saltadas = n === 0 ? Math.min(total - 1, e.activas.filter((_, i) => metaImplicita(i) <= activasHoy).length) : 0
     const campanas = total - saltadas
     const porCampana: ProximaCampana[] = []
     for (let i = saltadas; i < total; i++) {
