@@ -181,6 +181,11 @@
 .confirmacion__aviso fry-icon {
   flex: none;
 }
+.confirmacion__aviso-img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
 .confirmacion__legal {
   margin: 12px 24px 0;
 }
