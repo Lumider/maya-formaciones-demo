@@ -57,11 +57,7 @@ export interface Nivel {
 export interface LineaDesglose {
   concepto: string
   monto: number
-  /** Explicación corta bajo la línea; montos entre llaves en soles: "{450}". */
-  nota?: string
-  /** Desagregado de la línea (p. ej. el 4% y el 2%); debe sumar el monto de la línea. */
-  sublineas?: { concepto: string; monto: number }[]
-  /** true = la línea es un programa: muestra el chip "¿Qué es?" que lleva a Programas. */
+  /** true = la línea es un programa: su nombre es un enlace que lleva a Programas. */
   programa?: boolean
 }
 
@@ -69,8 +65,11 @@ export interface LineaDesglose {
 export interface GrupoDesglose {
   titulo: string
   lineas: LineaDesglose[]
-  /** Advertencia de requisito en riesgo que puede quitar esta ganancia. */
-  alerta?: string
+  /**
+   * true = bonificaciones en producto (premios): se muestran aparte, con su valor referencial,
+   * y no suman a la ganancia estimada.
+   */
+  bonificacion?: boolean
 }
 
 export type Intencion = 'quiere' | 'aunNoDecide' | 'noRegistro'
@@ -182,7 +181,7 @@ export interface Perfil {
     creditoYanbal: number
     ventaPersonal: number
   }
-  /** Desglose de Mi negocio; debe sumar gananciaActual. */
+  /** Desglose de Mi negocio; sin las bonificaciones, debe sumar gananciaActual. */
   desglose: GrupoDesglose[]
   /**
    * Avance hacia el siguiente nivel (solo Emprendedoras): texto con montos entre
@@ -217,13 +216,16 @@ export const CONFIG = {
         470: 125,
         6000: 1600,
         // Ganancia estimada por estatus y ganancia referencial por nivel
-        180: 50,
-        440: 115,
+        // (sin bonificaciones: cada total es la suma de sus líneas ya adaptadas)
+        300: 80,
         600: 160,
         970: 260,
         1400: 375,
-        2390: 640,
-        3400: 905,
+        2250: 605,
+        3260: 870,
+        4190: 1115,
+        2480: 660,
+        1650: 440,
         // Líneas del desglose de Mi negocio
         40: 10,
         50: 15,
@@ -236,20 +238,14 @@ export const CONFIG = {
         650: 175,
         2200: 590,
         2700: 720,
-        // Desagregado del 4%/2%, Incorpora y Gana por incorporada y notas del desglose
-        // TODO validar con Comercial (son cifras de demo consistentes con los totales).
+        // Reparto del 4% y el 2% — TODO validar con Comercial (cifras de demo consistentes con los totales).
         450: 120,
         200: 55,
-        75: 20,
         // Beneficios con cifras y avance hacia el siguiente nivel
         1275: 340,
         355: 95,
         1910: 510,
         2400: 640,
-        // Venta personal en catálogo de las notas del desglose (25% exacto de la línea)
-        520: 140,
-        400: 100,
-        480: 120,
       },
     },
   } satisfies Record<Pais, DatosPais> as Record<Pais, DatosPais>,
@@ -516,15 +512,15 @@ export const CONFIG = {
       sigla: 'CNS',
       grupo: 'emprendedora',
       descripcion: 'Consultora — vende, aún no ha incorporado a nadie',
-      gananciaActual: 180,
+      gananciaActual: 130,
       nivel: 'consultora',
       campana: { ventaGP: 0, activasGrupo: 0, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 520 },
       desglose: [
         {
           titulo: 'Mi Venta Personal',
-          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 130, nota: 'Vendiste {520} en catálogo → el 25% es tuyo.' }],
+          lineas: [{ concepto: 'Escala del 25% dto.', monto: 130 }],
         },
-        { titulo: 'Mis Premios', lineas: [{ concepto: 'Wafflera Oster', monto: 50 }] },
+        { titulo: 'Bonificaciones', bonificacion: true, lineas: [{ concepto: 'Wafflera Oster', monto: 50 }] },
       ],
       avance: { texto: 'Siguiente paso: Consultora Emprendedora — te falta tu primera consultora activa.', progreso: 15 },
     },
@@ -532,27 +528,28 @@ export const CONFIG = {
       sigla: 'CEM',
       grupo: 'emprendedora',
       descripcion: 'Consultora Emprendedora — vende e incorpora nuevas consultoras',
-      gananciaActual: 440,
+      gananciaActual: 300,
       nivel: 'cem',
       campana: { ventaGP: 400, activasGrupo: 1, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 400 },
       desglose: [
         {
-          titulo: 'Mi Venta Personal',
-          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 100, nota: 'Vendiste {400} en catálogo → el 25% es tuyo.' }],
+          titulo: 'Venta Personal',
+          lineas: [{ concepto: 'Escala del 25% dto.', monto: 100 }],
         },
         {
-          titulo: 'Mis Premios',
+          titulo: 'Bonificaciones',
+          bonificacion: true,
           lineas: [
             { concepto: 'Microondas Oster', monto: 100 },
             { concepto: 'Wafflera Oster', monto: 40 },
           ],
         },
         {
-          titulo: 'Mis Programas',
+          titulo: 'Programas',
           lineas: [
             // TODO validar con Comercial el monto por incorporada.
-            { concepto: 'Incorpora y Gana', monto: 150, programa: true, nota: '{75} por cada nueva consultora con primer pedido (2 esta campaña).' },
-            { concepto: 'Elige Crecer', monto: 50, programa: true, nota: '{50} por tu consultora que llegó a su venta de {470}.' },
+            { concepto: 'Incorpora y Gana', monto: 150, programa: true },
+            { concepto: 'Elige Crecer', monto: 50, programa: true },
           ],
         },
       ],
@@ -567,31 +564,19 @@ export const CONFIG = {
       campana: { ventaGP: 6400, activasGrupo: 6, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 480 },
       desglose: [
         {
-          titulo: 'Mi Venta Personal',
-          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 120, nota: 'Vendiste {480} en catálogo → el 25% es tuyo.' }],
-        },
-        {
-          titulo: 'Ganancia por mi grupo',
+          titulo: 'Venta Grupo Personal',
+          // TODO validar con Comercial el reparto del 4% y el 2%.
           lineas: [
-            {
-              concepto: 'Comisión por venta de tu Grupo Personal',
-              monto: 650,
-              nota: 'Se calcula sobre la venta neta (sin el 25% de catálogo).',
-              // TODO validar con Comercial el reparto del 4% y el 2%.
-              sublineas: [
-                { concepto: '4% de la venta de tus consultoras en Nivel 1', monto: 450 },
-                { concepto: '2% de la venta de tus consultoras en Nivel 2', monto: 200 },
-              ],
-            },
+            { concepto: '4% de la venta de tus consultoras en Nivel 1', monto: 450 },
+            { concepto: '2% de la venta de tus consultoras en Nivel 2', monto: 200 },
           ],
-          // TODO validar con Comercial la regla de los primeros pedidos.
-          alerta: 'Te falta 1 primer pedido esta campaña: sin tus 2 primeros pedidos no recibes esta comisión.',
         },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 120 }] },
         {
-          titulo: 'Mis Programas',
+          titulo: 'Programas',
           lineas: [
-            { concepto: 'Incorpora y Gana', monto: 150, programa: true, nota: '{75} por cada nueva consultora con primer pedido (2 esta campaña).' },
-            { concepto: 'Elige Crecer', monto: 50, programa: true, nota: '{50} por tu consultora que llegó a su venta de {470}.' },
+            { concepto: 'Incorpora y Gana', monto: 150, programa: true },
+            { concepto: 'Elige Crecer', monto: 50, programa: true },
           ],
         },
       ],
@@ -601,13 +586,14 @@ export const CONFIG = {
       sigla: 'JNR',
       grupo: 'directora',
       descripcion: 'Directora Junior — gestiona su Grupo Personal, aún sin hijas directoras',
-      gananciaActual: 2390,
+      gananciaActual: 2250,
       campana: { ventaGP: 18900, activasGrupo: 24, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
         { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2200 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala 25% dto.', monto: 50 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 50 }] },
         {
-          titulo: 'Mis Premios',
+          titulo: 'Bonificaciones',
+          bonificacion: true,
           lineas: [
             { concepto: 'Microondas Oster', monto: 100 },
             { concepto: 'Wafflera Oster', monto: 40 },
@@ -619,14 +605,15 @@ export const CONFIG = {
       sigla: 'SNR',
       grupo: 'directora',
       descripcion: 'Directora Senior — ya formó a una Directora',
-      gananciaActual: 3400,
+      gananciaActual: 3260,
       campana: { ventaGP: 24500, activasGrupo: 31, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
         { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2700 }] },
         { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 5% por 1 hija Directora', monto: 500 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala 25% dto.', monto: 60 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 60 }] },
         {
-          titulo: 'Mis Premios',
+          titulo: 'Bonificaciones',
+          bonificacion: true,
           lineas: [
             { concepto: 'Microondas Oster', monto: 100 },
             { concepto: 'Wafflera Oster', monto: 40 },
@@ -639,14 +626,15 @@ export const CONFIG = {
       grupo: 'directora',
       // En esta demo la Super Senior sigue el mismo flujo que Junior y Senior (Formaciones y sus candidatas).
       descripcion: 'Directora Super Senior — ya formó a 3 Directoras',
-      gananciaActual: 4330,
+      gananciaActual: 4190,
       campana: { ventaGP: 31000, activasGrupo: 36, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
         { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2480 }] },
         { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 5.5% por 3 hijas Directoras', monto: 1650 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala 25% dto.', monto: 60 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 60 }] },
         {
-          titulo: 'Mis Premios',
+          titulo: 'Bonificaciones',
+          bonificacion: true,
           lineas: [
             { concepto: 'Microondas Oster', monto: 100 },
             { concepto: 'Wafflera Oster', monto: 40 },
@@ -872,25 +860,20 @@ export function esSigla(valor: string | null | undefined): valor is Sigla {
   return !!valor && (SIGLAS as string[]).includes(valor)
 }
 
-// Comprobación de consistencia: el desglose de Mi negocio debe sumar la ganancia del perfil,
-// y las sublíneas de una línea deben sumar su monto — en soles y en los montos adaptados de EC.
+// Comprobación de consistencia: el desglose de Mi negocio, sin las bonificaciones, debe sumar
+// la ganancia del perfil — en soles y en los montos adaptados de EC.
 if (import.meta.env.DEV) {
   const enEC = (monto: number) => CONFIG.paises.EC.montosAdaptados[monto] ?? Math.round(monto * CONFIG.paises.EC.factor)
   for (const p of Object.values(CONFIG.perfiles)) {
-    const suma = p.desglose.flatMap((g) => g.lineas).reduce((total, linea) => total + linea.monto, 0)
-    if (p.gananciaActual !== null && suma !== p.gananciaActual) {
+    if (p.gananciaActual === null) continue
+    const montos = p.desglose.filter((g) => !g.bonificacion).flatMap((g) => g.lineas.map((linea) => linea.monto))
+    const suma = montos.reduce((total, monto) => total + monto, 0)
+    if (suma !== p.gananciaActual) {
       console.error(`[config] El desglose de ${p.sigla} suma ${suma} y su ganancia es ${p.gananciaActual}`)
     }
-    for (const linea of p.desglose.flatMap((g) => g.lineas)) {
-      if (!linea.sublineas) continue
-      const sumaSub = linea.sublineas.reduce((total, sub) => total + sub.monto, 0)
-      if (sumaSub !== linea.monto) {
-        console.error(`[config] Las sublíneas de "${linea.concepto}" (${p.sigla}) suman ${sumaSub} y la línea es ${linea.monto}`)
-      }
-      const sumaSubEC = linea.sublineas.reduce((total, sub) => total + enEC(sub.monto), 0)
-      if (sumaSubEC !== enEC(linea.monto)) {
-        console.error(`[config] En EC, las sublíneas de "${linea.concepto}" (${p.sigla}) suman ${sumaSubEC} y la línea es ${enEC(linea.monto)}`)
-      }
+    const sumaEC = montos.reduce((total, monto) => total + enEC(monto), 0)
+    if (sumaEC !== enEC(p.gananciaActual)) {
+      console.error(`[config] En EC, el desglose de ${p.sigla} suma ${sumaEC} y su ganancia es ${enEC(p.gananciaActual)}`)
     }
   }
 }

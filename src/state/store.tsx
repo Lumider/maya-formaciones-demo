@@ -8,6 +8,9 @@ import { reproducir, type Sonido } from '../domain/sonido'
 
 const CLAVE = 'maya-formaciones-demo:v1'
 
+/** Propuestas del Figma para mostrar las bonificaciones en la tarjeta de ganancia. */
+export type VarianteGanancia = 'A' | 'B'
+
 export interface Sesion {
   /** Nombre de la participante: única fuente para saludo, chats y firmas. */
   nombre: string
@@ -16,6 +19,8 @@ export interface Sesion {
   mostrarPanel: boolean
   /** País de la sesión: define la moneda y los montos. */
   pais: Pais
+  /** Propuesta de la tarjeta de ganancia de Mi negocio que se está probando (sesiones antiguas: A). */
+  varianteGanancia?: VarianteGanancia
 }
 
 export interface MensajeEnviado {

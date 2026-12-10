@@ -1,10 +1,11 @@
 import { NotaLegal } from '../components/NotaLegal'
-import { CONFIG } from '../config/demo.config'
-import { conMontos, dinero } from '../domain/format'
+import { CONFIG, type GrupoDesglose, type LineaDesglose } from '../config/demo.config'
+import { dinero } from '../domain/format'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import bolsa from '../assets/figma/mi-negocio/moneybag.png'
-import billetes from '../assets/figma/mi-negocio/banner-coins.png'
+import billetesA from '../assets/figma/mi-negocio/banner-billetes-a.png'
+import billetesB from '../assets/figma/mi-negocio/banner-billetes-b.png'
 import monedas from '../assets/figma/mi-negocio/venta-coins.png'
 import estrellaChica from '../assets/figma/mi-negocio/venta-star-small.png'
 import estrellaGrande from '../assets/figma/mi-negocio/venta-star-large.png'
@@ -12,10 +13,20 @@ import monedero from '../assets/figma/mi-negocio/coinpurse.png'
 import alerta from '../assets/figma/mi-negocio/alert.png'
 
 export function MiNegocio() {
-  const { perfil, mio, abrirFlujo, abrirPopupBono, avisar } = useDemo()
+  const { sesion, perfil, mio, abrirFlujo, abrirPopupBono, avisar } = useDemo()
   const { actual } = CONFIG.campana
   const campanas = [actual, actual - 1, actual - 2]
   const fueraDeAlcance = () => avisar('Fuera del alcance de esta demo')
+
+  // Propuesta del Figma que se está probando (A: recuadro de bonificaciones · B: separador "Además ganas").
+  const variante = sesion?.varianteGanancia ?? 'A'
+  const esB = variante === 'B'
+  const billetes = esB ? billetesB : billetesA
+  const flecha = esB ? 'arrow-right-outline' : undefined
+
+  // Las bonificaciones (premios en producto) van aparte: no suman a la ganancia estimada.
+  const ganancias = perfil.desglose.filter((grupo) => !grupo.bonificacion)
+  const bonificaciones = perfil.desglose.filter((grupo) => grupo.bonificacion).flatMap((grupo) => grupo.lineas)
 
   // Banner de carrera: solo Emprendedoras que aún no registran su sueño.
   const conBannerCarrera = perfil.grupo === 'emprendedora' && !mio.sueno
@@ -59,26 +70,58 @@ export function MiNegocio() {
             <fry-icon name="chevron-up-outline" size="16" />
           </div>
 
-          <div>
+          <div className="ganancia__total">
             <p className="ganancia__monto">{dinero(perfil.gananciaActual ?? 0)}</p>
-            <p className="ganancia__ayuda">Tu ganancia aproximada a cierre de C{actual}.</p>
+            <p className="ganancia__ayuda">
+              <fry-icon name="info-filled" size="16" />
+              <span>Ganancia aproximada a cierre de C{actual}.</span>
+            </p>
           </div>
+
+          <div className="desglose">
+            {ganancias.map((grupo) => (
+              <GrupoGanancia key={grupo.titulo} grupo={grupo} />
+            ))}
+          </div>
+
+          {bonificaciones.length > 0 && !esB && (
+            <div className="bonificaciones">
+              <h3>
+                <fry-icon name="gift-01-outline" size="16" />
+                Bonificaciones *
+              </h3>
+              <FilasDesglose lineas={bonificaciones} />
+              <p className="bonificaciones__nota">* Valor referencial del producto.</p>
+            </div>
+          )}
+
+          {bonificaciones.length > 0 && esB && (
+            <>
+              <p className="ademas">
+                <span>Además ganas</span>
+              </p>
+              <div className="desglose__grupo">
+                <FilasDesglose lineas={bonificaciones} />
+              </div>
+              <p className="ganancia__ayuda">
+                <fry-icon name="info-filled" size="16" />
+                <span>Valor referencial de los productos.</span>
+              </p>
+            </>
+          )}
 
           {conBannerCarrera && (
             <div className="destacado">
-              <span className="destacado__imagen">
-                <img src={billetes} alt="" />
-              </span>
+              <img className="destacado__imagen" src={billetes} alt="" />
               <div className="destacado__texto">
                 <p className="destacado__frase">
-                  Una Directora gana desde <b className="acento">{dinero(CONFIG.gananciaDirectora)}</b> por campaña*
+                  Gana desde <b>{dinero(CONFIG.gananciaDirectora)}</b> como Directora por campaña.*
                 </p>
-                <p className="destacado__ayuda">Descubre cómo se logra en la carrera Yanbal.</p>
                 <fry-button
-                  hierarchy="primary"
+                  hierarchy="secondary"
                   size="small"
-                  text="Ver cómo se gana"
-                  icon-right="arrow-right-outline"
+                  text="Conoce más"
+                  icon-right={flecha}
                   onfryClick={() => abrirFlujo('selector')}
                 />
               </div>
@@ -87,70 +130,26 @@ export function MiNegocio() {
 
           {conBannerBono && (
             <div className="destacado">
-              <span className="destacado__imagen">
-                <img src={billetes} alt="" />
-              </span>
+              <img className="destacado__imagen" src={billetes} alt="" />
               <div className="destacado__texto">
                 <p className="destacado__frase">
-                  Llévate el bono de <b className="acento">{dinero(CONFIG.bonoFormacion)}*</b>
+                  Forma una nueva Directora y gana hasta <b>{dinero(CONFIG.bonoFormacion)}</b>.*
                 </p>
-                <p className="destacado__ayuda">al formar a una nueva Directora</p>
                 <fry-button
-                  hierarchy="primary"
+                  hierarchy="secondary"
                   size="small"
-                  text="Ver cómo se gana"
-                  icon-right="arrow-right-outline"
+                  text={esB ? 'Conoce más' : 'Ver mis Potenciales'}
+                  icon-right={flecha}
                   onfryClick={verBono}
                 />
               </div>
             </div>
           )}
-
-          <div className="desglose">
-            {perfil.desglose.map((grupo) => (
-              <div key={grupo.titulo}>
-                <h3>{grupo.titulo}</h3>
-                {grupo.lineas.map((linea) => (
-                  <div className="desglose__linea" key={linea.concepto}>
-                    <p className="desglose__fila">
-                      <span>
-                        {linea.concepto}
-                        {linea.programa && (
-                          <button
-                            className="desglose__que-es"
-                            onClick={() => navegar(RUTAS.programas)}
-                            aria-label={`Qué es ${linea.concepto}`}
-                          >
-                            ¿Qué es?
-                            <fry-icon name="chevron-right-outline" size="16" />
-                          </button>
-                        )}
-                      </span>
-                      <span>{dinero(linea.monto)}</span>
-                    </p>
-                    {linea.sublineas?.map((sub) => (
-                      <p className="desglose__subfila" key={sub.concepto}>
-                        <span>{sub.concepto}</span>
-                        <span>{dinero(sub.monto)}</span>
-                      </p>
-                    ))}
-                    {linea.nota && <p className="desglose__nota">{conMontos(linea.nota)}</p>}
-                  </div>
-                ))}
-                {grupo.alerta && (
-                  <p className="desglose__alerta">
-                    <fry-icon name="info-filled" size="16" />
-                    <span>{conMontos(grupo.alerta)}</span>
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
         </div>
         <div className="ganancia__pie">
           <button className="enlace" onClick={fueraDeAlcance}>
             Reporte de Honorarios
-            <fry-icon name="external-link-outline" size="20" />
+            <fry-icon name="arrow-up-right-outline" size="24" />
           </button>
         </div>
       </section>
@@ -190,5 +189,36 @@ export function MiNegocio() {
         </button>
       </section>
     </div>
+  )
+}
+
+/** Un grupo del desglose: título y sus líneas. */
+function GrupoGanancia({ grupo }: { grupo: GrupoDesglose }) {
+  return (
+    <div className="desglose__grupo">
+      <h3>{grupo.titulo}</h3>
+      <FilasDesglose lineas={grupo.lineas} />
+    </div>
+  )
+}
+
+/** Filas concepto / monto; el nombre de un programa es un enlace a Programas. */
+function FilasDesglose({ lineas }: { lineas: LineaDesglose[] }) {
+  return (
+    <>
+      {lineas.map((linea) => (
+        <p className="desglose__fila" key={linea.concepto}>
+          {linea.programa ? (
+            <button className="desglose__programa" onClick={() => navegar(RUTAS.programas)}>
+              <span>{linea.concepto}</span>
+              <fry-icon name="arrow-up-right-outline" size="16" />
+            </button>
+          ) : (
+            <span>{linea.concepto}</span>
+          )}
+          <span>{dinero(linea.monto)}</span>
+        </p>
+      ))}
+    </>
   )
 }
