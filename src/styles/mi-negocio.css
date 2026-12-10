@@ -189,6 +189,63 @@
 .desglose__fila span:last-child {
   white-space: nowrap;
 }
+.desglose__linea + .desglose__linea {
+  margin-top: 8px;
+}
+.desglose__fila span:first-child {
+  font-weight: 500;
+  color: var(--c-texto);
+}
+.desglose__que-es {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--c-naranja);
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  vertical-align: 2px;
+}
+.desglose__subfila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 0 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--c-borde);
+  font-size: 13px;
+  line-height: 18px;
+  color: #575b66;
+}
+.desglose__subfila span:last-child {
+  white-space: nowrap;
+}
+.desglose__nota {
+  margin: 4px 0 0 10px;
+  padding-left: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-texto-sutil);
+}
+.desglose__alerta {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--c-banner-crema);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-ambar);
+}
+.desglose__alerta fry-icon {
+  flex: none;
+  margin-top: 1px;
+}
 
 /* Card "Venta Personal actual" */
 .venta {

@@ -28,6 +28,8 @@ export interface MensajeEnviado {
 /** Estado propio de cada perfil; cambiar de perfil no borra el de los otros. */
 export interface EstadoPerfil {
   sueno: Sueno | null
+  /** true = aceptó recorrer su plan hacia Directora (intención registrada, flujo de 2 pantallas). */
+  planAceptado: boolean
   /** Mensajes enviados por chat simulado (clave = id del chat). */
   chats: Record<string, MensajeEnviado[]>
   popupBonoVisto: boolean
@@ -36,7 +38,7 @@ export interface EstadoPerfil {
   filtroEmprendedoras: Potencial | null
 }
 
-const PERFIL_VACIO: EstadoPerfil = { sueno: null, chats: {}, popupBonoVisto: false, filtroFormaciones: 'listas', filtroEmprendedoras: null }
+const PERFIL_VACIO: EstadoPerfil = { sueno: null, planAceptado: false, chats: {}, popupBonoVisto: false, filtroFormaciones: 'listas', filtroEmprendedoras: null }
 
 interface Persistido {
   /** Sonidos de Mi carrera activados (se puede silenciar desde la pantalla). */
@@ -46,8 +48,8 @@ interface Persistido {
   porPerfil: Partial<Record<Sigla, EstadoPerfil>>
 }
 
-/** Paso del flujo de Mi carrera (hojas inferiores). */
-export type Flujo = null | { paso: 'beneficios' | 'sueno' | 'confirmacion'; editando: boolean }
+/** Paso del flujo de Mi carrera (hojas inferiores). 'selector' elige entre el flujo guiado (beneficios → sueño → confirmación) y el directo de 2 pantallas (hoy → plan). */
+export type Flujo = null | { paso: 'selector' | 'beneficios' | 'sueno' | 'confirmacion' | 'hoy' | 'plan'; editando: boolean }
 
 interface Estado extends Persistido {
   flujo: Flujo
@@ -65,6 +67,7 @@ type Accion =
   | { tipo: 'cambiarPerfil'; perfil: Sigla }
   | { tipo: 'flujo'; flujo: Flujo }
   | { tipo: 'guardarSueno'; sueno: Sueno }
+  | { tipo: 'aceptarPlan' }
   | { tipo: 'enviarMensaje'; chat: string; mensaje: MensajeEnviado }
   | { tipo: 'popupBono'; abierto: boolean }
   | { tipo: 'filtroFormaciones'; filtro: FiltroFormaciones }
@@ -91,6 +94,8 @@ function reductor(estado: Estado, accion: Accion): Estado {
       return { ...estado, flujo: accion.flujo }
     case 'guardarSueno':
       return editarPerfil(estado, (p) => ({ ...p, sueno: accion.sueno }))
+    case 'aceptarPlan':
+      return editarPerfil(estado, (p) => ({ ...p, planAceptado: true }))
     case 'enviarMensaje':
       return editarPerfil(estado, (p) => ({
         ...p,
@@ -164,6 +169,8 @@ interface Demo {
   abrirFlujo(paso: NonNullable<Flujo>['paso'], editando?: boolean): void
   cerrarFlujo(): void
   guardarSueno(sueno: Sueno): void
+  /** Registra la intención del flujo de 2 pantallas ("Quiero recorrerlo"). */
+  aceptarPlan(): void
   enviarMensaje(chat: string, mensaje: MensajeEnviado): void
   abrirPopupBono(): void
   cerrarPopupBono(): void
@@ -205,6 +212,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   )
   const cerrarFlujo = useCallback(() => despachar({ tipo: 'flujo', flujo: null }), [])
   const guardarSueno = useCallback((sueno: Sueno) => despachar({ tipo: 'guardarSueno', sueno }), [])
+  const aceptarPlan = useCallback(() => despachar({ tipo: 'aceptarPlan' }), [])
   const enviarMensaje = useCallback(
     (chat: string, mensaje: MensajeEnviado) => despachar({ tipo: 'enviarMensaje', chat, mensaje }),
     [],
@@ -244,6 +252,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       abrirFlujo,
       cerrarFlujo,
       guardarSueno,
+      aceptarPlan,
       enviarMensaje,
       abrirPopupBono,
       cerrarPopupBono,
@@ -256,7 +265,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       registrarHoja,
       avisar,
     }),
-    [estado, iniciar, reiniciar, cambiarPerfil, abrirFlujo, cerrarFlujo, guardarSueno, enviarMensaje, abrirPopupBono, cerrarPopupBono, elegirFiltroFormaciones, elegirFiltroEmprendedoras, dejarBorrador, sonidoActivo, activarSonido, sonar, registrarHoja, avisar],
+    [estado, iniciar, reiniciar, cambiarPerfil, abrirFlujo, cerrarFlujo, guardarSueno, aceptarPlan, enviarMensaje, abrirPopupBono, cerrarPopupBono, elegirFiltroFormaciones, elegirFiltroEmprendedoras, dejarBorrador, sonidoActivo, activarSonido, sonar, registrarHoja, avisar],
   )
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>

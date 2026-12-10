@@ -58,7 +58,7 @@ export function MiCarrera() {
               icon-right="arrow-right-outline"
               onfryClick={() => {
                 sonar('abrir')
-                abrirFlujo('beneficios')
+                abrirFlujo('selector')
               }}
             />
           </div>

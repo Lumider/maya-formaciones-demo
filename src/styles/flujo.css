@@ -178,3 +178,333 @@
 .confirmacion__legal {
   margin: 12px 24px 0;
 }
+
+
+/* Bloque "Tu avance hacia Directora" del modal de beneficios */
+.avance {
+  margin: 20px 24px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-banner-crema);
+}
+.avance b {
+  font-size: 14px;
+  line-height: 20px;
+}
+.avance p {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #575b66;
+}
+.avance__barra {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: #f0ddd0;
+  overflow: hidden;
+}
+.avance__barra i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c-naranja);
+}
+
+/* Selector de variante del flujo (para entrevistas) */
+.selector-flujo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 8px;
+}
+.selector-flujo__opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-borde);
+  border-radius: 16px;
+  background: var(--c-fondo);
+  text-align: left;
+  color: var(--c-naranja);
+}
+.selector-flujo__texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.selector-flujo__texto b {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--c-texto);
+}
+.selector-flujo__texto span {
+  font-size: 13px;
+  line-height: 18px;
+  color: #575b66;
+}
+
+/* Flujo directo · Pantalla 1: camino compacto */
+.camino-mini {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 16px 24px 0;
+}
+.camino-mini__nodo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.camino-mini__punto {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-verde);
+  color: #fff;
+  font-size: 12px;
+}
+.camino-mini__nodo--actual .camino-mini__punto {
+  width: 26px;
+  height: 26px;
+  background: var(--c-naranja);
+}
+.camino-mini__nodo--siguiente .camino-mini__punto,
+.camino-mini__nodo--masAdelante .camino-mini__punto {
+  background: var(--c-fondo);
+  border: 2px dashed var(--c-borde-fuerte);
+}
+.camino-mini__nodo small {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--c-texto-sutil);
+}
+.camino-mini__nodo--actual small {
+  color: var(--c-naranja);
+  font-weight: 700;
+}
+
+/* Flujo directo · Pantalla 1: brecha hacia Directora */
+.brecha {
+  margin: 16px 24px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--c-banner-crema);
+}
+.brecha__titulo {
+  font-size: 14px;
+  line-height: 20px;
+}
+.brecha__cifras {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 15px;
+  color: #575b66;
+}
+.brecha__cifras .acento {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+}
+.brecha__detalle {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #575b66;
+}
+.brecha__play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--c-fondo);
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #575b66;
+  text-align: left;
+}
+.brecha__play-boton {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-naranja);
+  color: #fff;
+}
+.brecha__video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+}
+.flujo-dos__monto {
+  display: block;
+  margin-top: 12px;
+}
+
+/* Flujo directo · Pantalla 2: sueño, etapas y acompañamiento */
+.plan__sueno {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 20px 24px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-banner-crema);
+}
+.plan__sueno-etiqueta {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--c-naranja);
+}
+.plan__sueno b {
+  font-size: 15px;
+  line-height: 20px;
+}
+.plan__sueno span:last-child {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #575b66;
+}
+.plan__etapas {
+  display: flex;
+  flex-direction: column;
+  margin: 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.plan__etapa {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-borde);
+}
+.plan__etapa:last-child {
+  border-bottom: none;
+}
+.plan__paso {
+  flex: none;
+  width: 48px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--c-fondo-suave);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-texto-sutil);
+}
+.plan__etapa--actual .plan__paso {
+  background: #e9f5f1;
+  color: var(--c-verde);
+}
+.plan__etapa b {
+  font-size: 14px;
+  line-height: 20px;
+}
+.plan__etapa p {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #575b66;
+}
+.plan__etapa .plan__falta {
+  color: var(--c-ambar);
+  font-weight: 600;
+}
+.plan__acompanamiento {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 16px 24px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e9f5f1;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--c-verde);
+}
+.plan__acompanamiento fry-icon {
+  flex: none;
+}
+
+/* Confirmación: card del sueño, "cómo" y microcopy */
+.confirmacion__sueno {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 20px 24px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-banner-crema);
+}
+.confirmacion__trofeo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.confirmacion__sueno > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.confirmacion__etiqueta {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--c-naranja);
+}
+.confirmacion__texto {
+  font-size: 16px;
+  line-height: 22px;
+}
+.confirmacion__meta {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: #575b66;
+}
+.confirmacion__como {
+  margin: 0 24px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #e9f5f1;
+}
+.confirmacion__como b {
+  font-size: 14px;
+  line-height: 20px;
+  color: #145c4b;
+}
+.confirmacion__como p {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #145c4b;
+}
+.confirmacion__micro {
+  margin: 12px 24px 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--c-texto-sutil);
+}

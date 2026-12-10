@@ -4,18 +4,27 @@ import { CONFIG } from '../../config/demo.config'
 import { campanasParaElSueno } from '../../domain/carrera'
 import { dinero, dineroLocal } from '../../domain/format'
 import { useDemo } from '../../state/store'
-import foto from '../../assets/figma/modal-1/photo-directora.jpg'
-import bolsa from '../../assets/figma/modal-1/moneybag.png'
-import grupo from '../../assets/figma/modal-3/group.png'
+import trofeo from '../../assets/figma/mi-carrera-sin/award.png'
 
-/** Modal 3 · Confirmación: "¡Tu sueño ya tiene un camino!" */
-export function Confirmacion({ onSalir }: { onSalir: () => void }) {
-  const { mio } = useDemo()
+interface Props {
+  onSalir: () => void
+  /** Abre el simulador precargado: el "cómo" del plan. */
+  onSimular: () => void
+}
+
+/**
+ * Modal 3 · Confirmación. Devuelve las palabras de la Emprendedora (sueño, meta, campaña),
+ * tiende el puente desde SU ganancia actual y convierte el "cómo" en acción: simular su plan.
+ * Tocar "Simular mi plan" es la señal de intención que captura esta vista.
+ */
+export function Confirmacion({ onSalir, onSimular }: Props) {
+  const { sesion, perfil, mio, directoraMadre } = useDemo()
   const sueno = mio.sueno
   if (!sueno) return null
 
-  const cifra = dinero(CONFIG.gananciaDirectora)
   const campanas = campanasParaElSueno(sueno.monto)
+  const enCampanas =
+    campanas === null ? null : campanas === 1 ? 'en 1 campaña de ganancia' : `en unas ${campanas} campañas de ganancia`
 
   return (
     <HojaInferior
@@ -24,53 +33,51 @@ export function Confirmacion({ onSalir }: { onSalir: () => void }) {
       onCerrar={onSalir}
       pie={
         <>
-          <fry-button hierarchy="secondary" full-width text="Cerrar" onfryClick={onSalir} />
-          <fry-button hierarchy="primary" full-width text="Ver mi carrera" onfryClick={onSalir} />
+          <fry-button hierarchy="secondary" full-width text="Más adelante" onfryClick={onSalir} />
+          <fry-button hierarchy="primary" full-width text="Simular mi plan" onfryClick={onSimular} />
         </>
       }
     >
-      <img className="confirmacion__foto" src={foto} alt="Directora Yanbal saludando" />
+      <div className="confirmacion__sueno">
+        <img className="confirmacion__trofeo" src={trofeo} alt="" />
+        <div>
+          <span className="confirmacion__etiqueta">Tu sueño</span>
+          <b className="confirmacion__texto">{sueno.texto}</b>
+          <span className="confirmacion__meta">
+            {sueno.monto !== null && `Meta: ${dineroLocal(sueno.monto)} · `}registrado en C{CONFIG.campana.actual}
+          </span>
+        </div>
+      </div>
 
       <div className="flujo__cabecera">
-        <h2 className="flujo__titulo">¡Tu sueño ya tiene un camino!</h2>
+        <h2 className="flujo__titulo">
+          {sesion?.nombre ? `${sesion.nombre}, tu` : '¡Tu'} sueño ya tiene un camino{sesion?.nombre ? '' : '!'}
+        </h2>
         <p className="flujo__apoyo">
-          {sueno.texto}
-          {sueno.monto !== null && ` | Meta: ${dineroLocal(sueno.monto)}`}
-          <br />
-          Así te acercas siendo Directora:
+          Hoy ganas <b>{dinero(perfil.gananciaActual ?? 0)}</b> por campaña. Como Directora ganarías desde{' '}
+          <b>{dinero(CONFIG.gananciaDirectora)}*</b>
+          {enCampanas ? (
+            <>
+              : tu meta saldría <b>{enCampanas}</b>.
+            </>
+          ) : (
+            '.'
+          )}
         </p>
       </div>
 
-      <ul className="pasos pasos--compactos">
-        <li className="paso">
-          <span className="paso__icono paso__icono--bolsa">
-            <img src={bolsa} alt="" />
-          </span>
-          <span>
-            <b className="paso__titulo">Ganancia de Directora</b>
-            <span className="paso__detalle">
-              {campanas !== null
-                ? `Ya como Directora, desde ${cifra} por campaña podrías lograrlo en unas ${campanas} ${campanas === 1 ? 'campaña' : 'campañas'}.`
-                : `Desde ${cifra} por campaña*.`}
-            </span>
-          </span>
-        </li>
-        <li className="paso">
-          <span className="paso__icono">
-            <img src={grupo} alt="" />
-          </span>
-          <span>
-            <b className="paso__titulo">Ganancias por la venta de tu Grupo Personal</b>
-            <span className="paso__detalle">Suman a tu sueño en cada campaña.</span>
-          </span>
-        </li>
-      </ul>
+      <div className="confirmacion__como">
+        <b>¿Y cómo se llega?</b>
+        <p>Arma tu plan y ve qué venta de grupo y cuántas activas necesitas, campaña a campaña, para tu meta.</p>
+      </div>
 
       <div className="confirmacion__aviso">
         <fry-icon name="info-outline" />
-        Tu Directora podrá ver tu sueño para acompañarte.
+        Tu Directora {directoraMadre} ya puede ver tu sueño para acompañarte.
       </div>
-      {campanas === null && <NotaLegal tipo="ganancia" className="confirmacion__legal" />}
+
+      <p className="confirmacion__micro">Simular no te compromete a nada. Puedes ajustarlo cuando quieras.</p>
+      <NotaLegal tipo="ganancia" className="confirmacion__legal" />
     </HojaInferior>
   )
 }

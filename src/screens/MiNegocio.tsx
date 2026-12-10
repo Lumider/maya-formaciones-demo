@@ -1,6 +1,6 @@
 import { NotaLegal } from '../components/NotaLegal'
 import { CONFIG } from '../config/demo.config'
-import { dinero } from '../domain/format'
+import { conMontos, dinero } from '../domain/format'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import bolsa from '../assets/figma/mi-negocio/moneybag.png'
@@ -79,7 +79,7 @@ export function MiNegocio() {
                   size="small"
                   text="Ver cómo se gana"
                   icon-right="arrow-right-outline"
-                  onfryClick={() => abrirFlujo('beneficios')}
+                  onfryClick={() => abrirFlujo('selector')}
                 />
               </div>
             </div>
@@ -111,11 +111,38 @@ export function MiNegocio() {
               <div key={grupo.titulo}>
                 <h3>{grupo.titulo}</h3>
                 {grupo.lineas.map((linea) => (
-                  <p className="desglose__fila" key={linea.concepto}>
-                    <span>{linea.concepto}</span>
-                    <span>{dinero(linea.monto)}</span>
-                  </p>
+                  <div className="desglose__linea" key={linea.concepto}>
+                    <p className="desglose__fila">
+                      <span>
+                        {linea.concepto}
+                        {linea.programa && (
+                          <button
+                            className="desglose__que-es"
+                            onClick={() => navegar(RUTAS.programas)}
+                            aria-label={`Qué es ${linea.concepto}`}
+                          >
+                            ¿Qué es?
+                            <fry-icon name="chevron-right-outline" size="12" />
+                          </button>
+                        )}
+                      </span>
+                      <span>{dinero(linea.monto)}</span>
+                    </p>
+                    {linea.sublineas?.map((sub) => (
+                      <p className="desglose__subfila" key={sub.concepto}>
+                        <span>{sub.concepto}</span>
+                        <span>{dinero(sub.monto)}</span>
+                      </p>
+                    ))}
+                    {linea.nota && <p className="desglose__nota">{conMontos(linea.nota)}</p>}
+                  </div>
                 ))}
+                {grupo.alerta && (
+                  <p className="desglose__alerta">
+                    <fry-icon name="info-filled" size="16" />
+                    <span>{conMontos(grupo.alerta)}</span>
+                  </p>
+                )}
               </div>
             ))}
           </div>

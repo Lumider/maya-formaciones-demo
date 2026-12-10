@@ -47,12 +47,30 @@ export interface Nivel {
   gananciaReferencial: number | null
   /** true = la cifra se presenta como "desde S/…". */
   gananciaDesde?: boolean
+  /** Etiqueta corta del nodo en el camino compacto del flujo de 2 pantallas. */
+  corto: string
+  /** El nivel resumido en una línea para el plan del flujo de 2 pantallas; montos entre llaves en soles. */
+  resumenPlan?: string
+}
+
+/** Línea del desglose de Mi negocio. */
+export interface LineaDesglose {
+  concepto: string
+  monto: number
+  /** Explicación corta bajo la línea; montos entre llaves en soles: "{450}". */
+  nota?: string
+  /** Desagregado de la línea (p. ej. el 4% y el 2%); debe sumar el monto de la línea. */
+  sublineas?: { concepto: string; monto: number }[]
+  /** true = la línea es un programa: muestra el chip "¿Qué es?" que lleva a Programas. */
+  programa?: boolean
 }
 
 /** Grupo del desglose de Mi negocio, con sus líneas. */
 export interface GrupoDesglose {
   titulo: string
-  lineas: { concepto: string; monto: number }[]
+  lineas: LineaDesglose[]
+  /** Advertencia de requisito en riesgo que puede quitar esta ganancia. */
+  alerta?: string
 }
 
 export type Intencion = 'quiere' | 'aunNoDecide' | 'noRegistro'
@@ -166,6 +184,11 @@ export interface Perfil {
   }
   /** Desglose de Mi negocio; debe sumar gananciaActual. */
   desglose: GrupoDesglose[]
+  /**
+   * Avance hacia el siguiente nivel (solo Emprendedoras): texto con montos entre
+   * llaves en soles y porcentaje de la barra. TODO: calcularlo desde los requisitos.
+   */
+  avance?: { texto: string; progreso: number }
 }
 
 export const CONFIG = {
@@ -213,6 +236,20 @@ export const CONFIG = {
         650: 175,
         2200: 590,
         2700: 720,
+        // Desagregado del 4%/2%, Incorpora y Gana por incorporada y notas del desglose
+        // TODO validar con Comercial (son cifras de demo consistentes con los totales).
+        450: 120,
+        200: 55,
+        75: 20,
+        // Beneficios con cifras y avance hacia el siguiente nivel
+        1275: 340,
+        355: 95,
+        1910: 510,
+        2400: 640,
+        // Venta personal en catálogo de las notas del desglose (25% exacto de la línea)
+        520: 140,
+        400: 100,
+        480: 120,
       },
     },
   } satisfies Record<Pais, DatosPais> as Record<Pais, DatosPais>,
@@ -337,6 +374,54 @@ export const CONFIG = {
     },
   },
 
+  /**
+   * Beneficios del modal "Así una Directora gana" con cifras concretas.
+   * TODO validar con Comercial: proyección del 8%, tope de bonos y criterio del viaje.
+   */
+  beneficiosDirectora: [
+    {
+      icono: 'bolsa',
+      titulo: '8% de la venta de tu Grupo Personal',
+      detalle: 'Hoy ganas 4% y 2% por tu grupo. Con una venta como la tuya, el 8% serían ~{1275} por campaña.',
+      /** Para quienes aún no ganan por grupo (CNS y CEM). */
+      detalleSinGrupo: 'Como Directora ganarías el 8% de la venta de tu grupo: ~{1275} por campaña.',
+    },
+    {
+      icono: 'moneda',
+      titulo: 'Bonos por tus resultados',
+      detalle: 'Hasta {355} por campaña: {75} por cada primer pedido de tu grupo y bono por meta de venta.',
+    },
+    {
+      icono: 'avion',
+      titulo: 'Viaje del año: Cumbre Mundial, París 2026',
+      detalle: 'Van las Directoras que crecen durante el año. El video de arriba es de la última Cumbre.',
+    },
+  ] as { icono: 'bolsa' | 'moneda' | 'avion'; titulo: string; detalle: string; detalleSinGrupo?: string }[],
+
+  /** Selector de flujo al tocar "Ver cómo se gana" (para comparar variantes en entrevistas). */
+  selectorFlujo: {
+    titulo: '¿Cómo quieres verlo?',
+    opciones: {
+      guiado: { titulo: 'Paso a paso', detalle: 'Video y beneficios → tu sueño → tu camino.' },
+      directo: { titulo: 'Mi plan directo', detalle: 'Tu negocio hoy → tu plan hacia Directora.' },
+    },
+  },
+
+  /** Flujo de 2 pantallas: "Tu hoy" → "Tu plan". */
+  flujoDos: {
+    hoy: {
+      brechaTitulo: 'Dos niveles más arriba, como Directora:',
+      brechaDetalle: 'Con el 8% de la venta de tu grupo.',
+      video: 'Mira cómo lo logró una Directora como tú (1 min)',
+      pregunta: '¿Qué harías con esa ganancia?',
+    },
+    plan: {
+      acompanamiento: 'verá este plan para acompañarte campaña a campaña.',
+      microcopy: 'No te compromete a nada: el plan se ajusta a tu ritmo.',
+      avisoIntencion: 'Tu plan quedó registrado. Tu Directora te acompañará.',
+    },
+  },
+
   legales: {
     ganancia: '*Ganancia estimada referencial por campaña (4 semanas).',
     simulador: '*Ganancia estimada referencial por campaña (4 semanas). El plan es una proyección, no una promesa de ingresos.',
@@ -367,6 +452,7 @@ export const CONFIG = {
       descripcion: 'El punto de partida: vendes productos Yanbal y ganas por tu venta personal.',
       requisitos: [],
       gananciaReferencial: null,
+      corto: 'CNS',
     },
     {
       id: 'cem',
@@ -374,6 +460,8 @@ export const CONFIG = {
       descripcion: 'Además de vender, incorporas nuevas consultoras y ganas por cada una.',
       requisitos: ['Venta personal en Nivel 1 de Ganamás ({470})', '1 nueva consultora activa en Nivel 1'],
       gananciaReferencial: 600,
+      corto: 'CEM',
+      resumenPlan: 'Venta en Nivel 1 ({470}) y tu primera consultora activa.',
     },
     {
       id: 'cemSenior',
@@ -387,6 +475,8 @@ export const CONFIG = {
         'Venta de Grupo Personal de {6000}',
       ],
       gananciaReferencial: 970,
+      corto: 'CEM SR',
+      resumenPlan: 'En una campaña: Nivel 1, 2 primeros pedidos, 5 activas y {6000} de venta de grupo.',
     },
     {
       id: 'aspirante',
@@ -399,6 +489,8 @@ export const CONFIG = {
         'Entrevista de postulación',
       ],
       gananciaReferencial: 1400,
+      corto: 'ASP',
+      resumenPlan: '60% de la meta de venta de grupo, calificación al día, morosidad bajo 5% y entrevista.',
     },
     {
       id: 'directora',
@@ -414,6 +506,8 @@ export const CONFIG = {
       ],
       gananciaReferencial: 1820,
       gananciaDesde: true,
+      corto: 'DIR',
+      resumenPlan: '20 activas, meta de venta completa y 8 cursos → ganas desde {1820} por campaña.',
     },
   ] satisfies Nivel[] as Nivel[],
 
@@ -426,9 +520,13 @@ export const CONFIG = {
       nivel: 'consultora',
       campana: { ventaGP: 0, activasGrupo: 0, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 520 },
       desglose: [
-        { titulo: 'Mi Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 130 }] },
+        {
+          titulo: 'Mi Venta Personal',
+          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 130, nota: 'Vendiste {520} en catálogo → el 25% es tuyo.' }],
+        },
         { titulo: 'Mis Premios', lineas: [{ concepto: 'Wafflera Oster', monto: 50 }] },
       ],
+      avance: { texto: 'Siguiente paso: Consultora Emprendedora — te falta tu primera consultora activa.', progreso: 15 },
     },
     CEM: {
       sigla: 'CEM',
@@ -438,7 +536,10 @@ export const CONFIG = {
       nivel: 'cem',
       campana: { ventaGP: 400, activasGrupo: 1, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 400 },
       desglose: [
-        { titulo: 'Mi Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 100 }] },
+        {
+          titulo: 'Mi Venta Personal',
+          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 100, nota: 'Vendiste {400} en catálogo → el 25% es tuyo.' }],
+        },
         {
           titulo: 'Mis Premios',
           lineas: [
@@ -449,11 +550,13 @@ export const CONFIG = {
         {
           titulo: 'Mis Programas',
           lineas: [
-            { concepto: 'Incorpora y Gana', monto: 150 },
-            { concepto: 'Elige Crecer', monto: 50 },
+            // TODO validar con Comercial el monto por incorporada.
+            { concepto: 'Incorpora y Gana', monto: 150, programa: true, nota: '{75} por cada nueva consultora con primer pedido (2 esta campaña).' },
+            { concepto: 'Elige Crecer', monto: 50, programa: true, nota: '{50} por tu consultora que llegó a su venta de {470}.' },
           ],
         },
       ],
+      avance: { texto: 'Siguiente paso: CEM Senior — te faltan {2400} de venta de tu Grupo Personal.', progreso: 40 },
     },
     CES: {
       sigla: 'CES',
@@ -463,16 +566,36 @@ export const CONFIG = {
       nivel: 'cemSenior',
       campana: { ventaGP: 6400, activasGrupo: 6, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 480 },
       desglose: [
-        { titulo: 'Mi Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 120 }] },
-        { titulo: 'Ganancia por mi grupo', lineas: [{ concepto: 'Comisión por venta de Grupo Personal', monto: 650 }] },
+        {
+          titulo: 'Mi Venta Personal',
+          lineas: [{ concepto: 'Tu ganancia del 25% de tu venta personal', monto: 120, nota: 'Vendiste {480} en catálogo → el 25% es tuyo.' }],
+        },
+        {
+          titulo: 'Ganancia por mi grupo',
+          lineas: [
+            {
+              concepto: 'Comisión por venta de tu Grupo Personal',
+              monto: 650,
+              nota: 'Se calcula sobre la venta neta (sin el 25% de catálogo).',
+              // TODO validar con Comercial el reparto del 4% y el 2%.
+              sublineas: [
+                { concepto: '4% de la venta de tus consultoras en Nivel 1', monto: 450 },
+                { concepto: '2% de la venta de tus consultoras en Nivel 2', monto: 200 },
+              ],
+            },
+          ],
+          // TODO validar con Comercial la regla de los primeros pedidos.
+          alerta: 'Te falta 1 primer pedido esta campaña: sin tus 2 primeros pedidos no recibes esta comisión.',
+        },
         {
           titulo: 'Mis Programas',
           lineas: [
-            { concepto: 'Incorpora y Gana', monto: 150 },
-            { concepto: 'Elige Crecer', monto: 50 },
+            { concepto: 'Incorpora y Gana', monto: 150, programa: true, nota: '{75} por cada nueva consultora con primer pedido (2 esta campaña).' },
+            { concepto: 'Elige Crecer', monto: 50, programa: true, nota: '{50} por tu consultora que llegó a su venta de {470}.' },
           ],
         },
       ],
+      avance: { texto: 'Siguiente paso: Aspirante — te faltan {1910} de venta de tu Grupo Personal.', progreso: 68 },
     },
     JNR: {
       sigla: 'JNR',
@@ -749,12 +872,25 @@ export function esSigla(valor: string | null | undefined): valor is Sigla {
   return !!valor && (SIGLAS as string[]).includes(valor)
 }
 
-// Comprobación de consistencia: el desglose de Mi negocio debe sumar la ganancia del perfil.
+// Comprobación de consistencia: el desglose de Mi negocio debe sumar la ganancia del perfil,
+// y las sublíneas de una línea deben sumar su monto — en soles y en los montos adaptados de EC.
 if (import.meta.env.DEV) {
+  const enEC = (monto: number) => CONFIG.paises.EC.montosAdaptados[monto] ?? Math.round(monto * CONFIG.paises.EC.factor)
   for (const p of Object.values(CONFIG.perfiles)) {
     const suma = p.desglose.flatMap((g) => g.lineas).reduce((total, linea) => total + linea.monto, 0)
     if (p.gananciaActual !== null && suma !== p.gananciaActual) {
       console.error(`[config] El desglose de ${p.sigla} suma ${suma} y su ganancia es ${p.gananciaActual}`)
+    }
+    for (const linea of p.desglose.flatMap((g) => g.lineas)) {
+      if (!linea.sublineas) continue
+      const sumaSub = linea.sublineas.reduce((total, sub) => total + sub.monto, 0)
+      if (sumaSub !== linea.monto) {
+        console.error(`[config] Las sublíneas de "${linea.concepto}" (${p.sigla}) suman ${sumaSub} y la línea es ${linea.monto}`)
+      }
+      const sumaSubEC = linea.sublineas.reduce((total, sub) => total + enEC(sub.monto), 0)
+      if (sumaSubEC !== enEC(linea.monto)) {
+        console.error(`[config] En EC, las sublíneas de "${linea.concepto}" (${p.sigla}) suman ${sumaSubEC} y la línea es ${enEC(linea.monto)}`)
+      }
     }
   }
 }

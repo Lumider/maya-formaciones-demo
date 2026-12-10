@@ -2,33 +2,19 @@ import { useState } from 'react'
 import { HojaInferior } from '../../components/HojaInferior'
 import { NotaLegal } from '../../components/NotaLegal'
 import { CONFIG } from '../../config/demo.config'
-import { dinero } from '../../domain/format'
+import { conMontos, dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
 import foto from '../../assets/figma/modal-1/photo-directora.jpg'
 import bolsa from '../../assets/figma/modal-1/moneybag.png'
 import avion from '../../assets/figma/modal-1/airplane.png'
 import moneda from '../../assets/figma/home/ind-ganancia.png'
 
-const BENEFICIOS = [
-  {
-    icono: bolsa,
-    clase: 'paso__icono--bolsa',
-    titulo: 'Ganancias por la venta de tu Grupo Personal',
-    detalle: 'Adicional a tu venta personal en cada campaña.',
-  },
-  {
-    icono: moneda,
-    clase: '',
-    titulo: 'Bonos por tus resultados',
-    detalle: 'Al traer nuevos primeros pedidos y mantener una buena venta de tu grupo.',
-  },
-  {
-    icono: avion,
-    clase: 'paso__icono--avion',
-    titulo: 'Reconocimiento anual',
-    detalle: 'Premiamos tu crecimiento año a año con viajes internacionales.',
-  },
-]
+// Imagen y encuadre de cada ícono; los textos viven en CONFIG.beneficiosDirectora.
+const ICONOS = {
+  bolsa: { imagen: bolsa, clase: 'paso__icono--bolsa' },
+  moneda: { imagen: moneda, clase: '' },
+  avion: { imagen: avion, clase: 'paso__icono--avion' },
+} as const
 
 interface Props {
   onMasAdelante: () => void
@@ -38,6 +24,9 @@ interface Props {
 /** Modal 1 · Beneficios + pregunta de interés. */
 export function Beneficios({ onMasAdelante, onQuiero }: Props) {
   const { perfil, avisar } = useDemo()
+  // Las que aún no ganan por grupo (Consultora y CEM) ven la versión en condicional.
+  const conGrupo = perfil.nivel === 'cemSenior'
+  const nivel = CONFIG.niveles.find((n) => n.id === perfil.nivel)
   // El video arranca solo al abrir el modal y se desmonta (se detiene) al cerrar o avanzar.
   // Sin conexión queda la foto con el botón de reproducir.
   const [reproduciendo, setReproduciendo] = useState(() => navigator.onLine)
@@ -79,7 +68,8 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
               Así una Directora gana desde <span className="acento">{dinero(CONFIG.gananciaDirectora)} por campaña*</span>
             </h2>
             <p className="flujo__apoyo">
-              Hoy tu ganancia estimada es {dinero(perfil.gananciaActual ?? 0)}. Además tendrías otros beneficios:
+              Hoy ganas {dinero(perfil.gananciaActual ?? 0)}{nivel ? ` como ${nivel.nombre}` : ''}. Como Directora, así
+              se compondría tu ganancia:
             </p>
           </div>
         </>
@@ -92,18 +82,28 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
       }
     >
       <ul className="pasos pasos--borde">
-        {BENEFICIOS.map((b) => (
+        {CONFIG.beneficiosDirectora.map((b) => (
           <li className="paso" key={b.titulo}>
-            <span className={`paso__icono ${b.clase}`}>
-              <img src={b.icono} alt="" />
+            <span className={`paso__icono ${ICONOS[b.icono].clase}`}>
+              <img src={ICONOS[b.icono].imagen} alt="" />
             </span>
             <span>
-              <b className="paso__titulo">{b.titulo}</b>
-              <span className="paso__detalle">{b.detalle}</span>
+              <b className="paso__titulo">{conMontos(b.titulo)}</b>
+              <span className="paso__detalle">{conMontos(conGrupo || !b.detalleSinGrupo ? b.detalle : b.detalleSinGrupo)}</span>
             </span>
           </li>
         ))}
       </ul>
+
+      {perfil.avance && (
+        <div className="avance">
+          <b>Tu avance hacia Directora</b>
+          <p>{conMontos(perfil.avance.texto)}</p>
+          <span className="avance__barra">
+            <i style={{ width: `${perfil.avance.progreso}%` }} />
+          </span>
+        </div>
+      )}
 
       <div className="flujo__pregunta">
         <h3>¿Te gustaría recorrer este camino?</h3>

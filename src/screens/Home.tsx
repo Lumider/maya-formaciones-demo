@@ -146,7 +146,7 @@ export function Home() {
             {conBannerCarrera && (
               <button
                 className="anuncio"
-                onClick={() => abrirFlujo("beneficios")}
+                onClick={() => abrirFlujo("selector")}
               >
                 <span className="anuncio__texto">
                   <span className="anuncio__etiqueta">Carrera Yanbal</span>
