@@ -1,30 +1,116 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import type { Grupo } from '../config/demo.config'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import { useCapa } from './Capa'
-import inicio from '../assets/figma/nav/nav-house.svg'
-import negocio from '../assets/figma/nav/nav-briefcase.svg'
-import grupos from '../assets/figma/nav/nav-users.svg'
+import bolsa from '../assets/figma/home/bag.svg'
+import inicio from '../assets/figma/menu/inicio.svg'
+import estrella from '../assets/figma/menu/estrella.svg'
+import estrellaLlena from '../assets/figma/menu/estrella-llena.svg'
+import directoras from '../assets/figma/menu/directoras.svg'
+import grupoPersonal from '../assets/figma/menu/grupo.svg'
+import herramientas from '../assets/figma/menu/herramientas.svg'
+import cursos from '../assets/figma/menu/cursos.svg'
+import incorporacion from '../assets/figma/menu/incorporacion.svg'
+import contacto from '../assets/figma/menu/contacto.svg'
+import salir from '../assets/figma/menu/salir.svg'
 import programas from '../assets/figma/nav/nav-award.svg'
 import carrera from '../assets/figma/nav/nav-carrera.svg'
 
-interface Item {
+/**
+ * Qué pasa al tocar una opción: `ruta` navega a una pantalla de la demo, 'aviso' muestra
+ * "Fuera del alcance de esta demo" y 'nada' deja la opción visible pero sin acción.
+ */
+type Destino = { ruta: string } | 'aviso' | 'nada'
+
+interface Opcion {
   etiqueta: string
-  ruta: string
+  destino: Destino
+}
+interface Entrada extends Opcion {
   icono: string
+  /** Icono del grupo abierto (relleno, como en Maya). */
+  iconoAbierto?: string
+  /** Nivel 2: con hijos, la entrada es un acordeón y `destino` no se usa. */
+  hijos?: Opcion[]
 }
 
+const MI_NEGOCIO: Entrada = {
+  etiqueta: 'Mi Negocio',
+  icono: estrella,
+  iconoAbierto: estrellaLlena,
+  destino: 'nada',
+  hijos: [
+    { etiqueta: 'Mi Campaña', destino: { ruta: RUTAS.miNegocio } },
+    { etiqueta: 'Historial de Pedidos', destino: 'aviso' },
+    { etiqueta: 'Reporte de Status de Pedidos', destino: 'aviso' },
+    { etiqueta: 'Cuadrante A', destino: 'aviso' },
+    { etiqueta: 'PAR+', destino: 'aviso' },
+    { etiqueta: 'Reportes', destino: 'aviso' },
+  ],
+}
+const misDirectoras = (emprendedoras: Destino): Entrada => ({
+  etiqueta: 'Mis Directoras',
+  icono: directoras,
+  destino: 'nada',
+  hijos: [
+    { etiqueta: 'Cuadrante', destino: 'aviso' },
+    { etiqueta: 'Metas', destino: 'aviso' },
+    { etiqueta: 'Emprendedoras', destino: emprendedoras },
+    { etiqueta: 'PAR+', destino: 'aviso' },
+  ],
+})
+const RESTO: Entrada[] = [
+  { etiqueta: 'Mi Grupo Personal', icono: grupoPersonal, destino: 'aviso' },
+  { etiqueta: 'Mis Herramientas', icono: herramientas, destino: 'aviso' },
+  { etiqueta: 'Mis Cursos', icono: cursos, destino: 'aviso' },
+  { etiqueta: 'Incorporación', icono: incorporacion, destino: 'aviso' },
+]
+const INICIO: Entrada = { etiqueta: 'Inicio', icono: inicio, destino: { ruta: RUTAS.inicio } }
+const PROGRAMAS: Entrada = { etiqueta: 'Programas', icono: programas, destino: { ruta: RUTAS.programas } }
+
 /**
- * Menú lateral, como el de Maya en celular: se abre desde el ícono de la cabecera, entra por la
- * izquierda sobre un fondo oscuro y lleva la tarjeta de la usuaria y las secciones de la demo.
- * Reemplaza a la barra inferior. La Líder solo tiene "Inicio"; la quinta opción depende del
- * perfil: "Mi carrera" o "Formaciones".
+ * Estructura del menú por perfil. La de Directora replica el menú real de Maya (niveles 1 y 2)
+ * y suma las secciones propias de la demo (Programas y Formaciones).
+ * TODO: los menús de Emprendedora y Líder son provisionales (derivados del de Directora)
+ * hasta inspeccionar los reales en Maya.
+ */
+const MENU: Record<Grupo, Entrada[]> = {
+  directora: [
+    INICIO,
+    MI_NEGOCIO,
+    misDirectoras('aviso'),
+    ...RESTO,
+    PROGRAMAS,
+    { etiqueta: 'Formaciones', icono: carrera, destino: { ruta: RUTAS.formaciones } },
+  ],
+  emprendedora: [
+    INICIO,
+    MI_NEGOCIO,
+    ...RESTO,
+    PROGRAMAS,
+    { etiqueta: 'Mi carrera', icono: carrera, destino: { ruta: RUTAS.miCarrera } },
+  ],
+  lider: [INICIO, misDirectoras({ ruta: RUTAS.emprendedoras }), ...RESTO],
+}
+
+const esRuta = (d: Destino, ruta: string) => typeof d === 'object' && d.ruta === ruta
+
+/**
+ * Menú lateral, como el de Maya en celular: se abre desde el ícono de la cabecera y entra por la
+ * izquierda sobre un fondo oscuro. Reemplaza a la barra inferior. "Realizar Pedido",
+ * "Contáctanos" y "Salir" se muestran por estructura, sin acción.
  */
 export function MenuLateral({ ruta, onCerrar }: { ruta: string; onCerrar: () => void }) {
   const capa = useCapa()
-  const { sesion, perfil, registrarHoja } = useDemo()
+  const { perfil, registrarHoja, avisar, elegirFiltroEmprendedoras } = useDemo()
   const cerrarRef = useRef<HTMLButtonElement>(null)
+  const entradas = MENU[perfil.grupo]
+  // Arranca abierto el grupo que contiene la pantalla actual; puede haber varios abiertos a la vez.
+  const [abiertos, setAbiertos] = useState<string[]>(() =>
+    entradas.filter((e) => e.hijos?.some((h) => esRuta(h.destino, ruta))).map((e) => e.etiqueta),
+  )
 
   // Con el menú abierto, el panel "Ver como" se oculta (igual que con una hoja).
   useEffect(() => {
@@ -39,26 +125,21 @@ export function MenuLateral({ ruta, onCerrar }: { ruta: string; onCerrar: () => 
     return () => window.removeEventListener('keydown', alPulsar)
   }, [onCerrar])
 
-  const items: Item[] =
-    perfil.grupo === 'lider'
-      ? [{ etiqueta: 'Inicio', ruta: RUTAS.inicio, icono: inicio }]
-      : [
-          { etiqueta: 'Inicio', ruta: RUTAS.inicio, icono: inicio },
-          { etiqueta: 'Mi Negocio', ruta: RUTAS.miNegocio, icono: negocio },
-          { etiqueta: 'Mis Grupos', ruta: RUTAS.misGrupos, icono: grupos },
-          { etiqueta: 'Programas', ruta: RUTAS.programas, icono: programas },
-          perfil.grupo === 'directora'
-            ? { etiqueta: 'Formaciones', ruta: RUTAS.formaciones, icono: carrera }
-            : { etiqueta: 'Mi carrera', ruta: RUTAS.miCarrera, icono: carrera },
-        ]
-
-  const ir = (destino: string) => {
-    navegar(destino)
+  const elegir = (destino: Destino) => {
+    if (destino === 'nada') return
+    if (destino === 'aviso') return avisar('Fuera del alcance de esta demo')
+    if (destino.ruta === RUTAS.emprendedoras) elegirFiltroEmprendedoras(null)
+    navegar(destino.ruta)
     onCerrar()
   }
+  const alternar = (etiqueta: string) =>
+    setAbiertos((a) => (a.includes(etiqueta) ? a.filter((x) => x !== etiqueta) : [...a, etiqueta]))
+
+  const icono = (url: string) => (
+    <span className="menu__icono" style={{ '--icono': `url("${url}")` } as CSSProperties} aria-hidden="true" />
+  )
 
   if (!capa) return null
-  const nombre = sesion?.nombre.trim() ?? ''
   return createPortal(
     <>
       <div className="menu-fondo" onClick={onCerrar} />
@@ -70,31 +151,66 @@ export function MenuLateral({ ruta, onCerrar }: { ruta: string; onCerrar: () => 
             </svg>
           </button>
         </div>
-        <div className="menu__usuaria">
-          <span className="menu__avatar" aria-hidden="true">
-            {nombre.charAt(0).toUpperCase()}
-          </span>
-          <div className="menu__datos">
-            <b className="menu__nombre">{nombre}</b>
-            <span className="menu__rol">{perfil.sigla}</span>
-          </div>
+        <div className="menu__pedido">
+          <button className="menu__boton-pedido">
+            {icono(bolsa)}
+            Realizar Pedido
+          </button>
         </div>
         <nav className="menu__lista" aria-label="Navegación principal">
-          {items.map((item) => {
-            const activa = item.ruta === ruta
+          {entradas.map((e) => {
+            if (!e.hijos) {
+              const activa = esRuta(e.destino, ruta)
+              return (
+                <button
+                  key={e.etiqueta}
+                  className={`menu__item ${activa ? 'menu__item--activa' : ''}`}
+                  aria-current={activa ? 'page' : undefined}
+                  onClick={() => elegir(e.destino)}
+                >
+                  {icono(e.icono)}
+                  {e.etiqueta}
+                </button>
+              )
+            }
+            const abierto = abiertos.includes(e.etiqueta)
             return (
-              <button
-                key={item.ruta}
-                className={`menu__item ${activa ? 'menu__item--activa' : ''}`}
-                aria-current={activa ? 'page' : undefined}
-                onClick={() => ir(item.ruta)}
-              >
-                <span className="menu__icono" style={{ '--icono': `url("${item.icono}")` } as CSSProperties} aria-hidden="true" />
-                {item.etiqueta}
-              </button>
+              <div key={e.etiqueta} className={`menu__grupo ${abierto ? 'menu__grupo--abierto' : ''}`}>
+                <button className="menu__item" aria-expanded={abierto} onClick={() => alternar(e.etiqueta)}>
+                  {icono(abierto ? (e.iconoAbierto ?? e.icono) : e.icono)}
+                  {e.etiqueta}
+                  <svg className="menu__chevron" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 7l7 7 7-7" />
+                  </svg>
+                </button>
+                {abierto &&
+                  e.hijos.map((h) => {
+                    const activa = esRuta(h.destino, ruta)
+                    return (
+                      <button
+                        key={h.etiqueta}
+                        className={`menu__item menu__item--hijo ${activa ? 'menu__item--activa' : ''}`}
+                        aria-current={activa ? 'page' : undefined}
+                        onClick={() => elegir(h.destino)}
+                      >
+                        {h.etiqueta}
+                      </button>
+                    )
+                  })}
+              </div>
             )
           })}
+          <button className="menu__item">
+            {icono(contacto)}
+            Contáctanos
+          </button>
         </nav>
+        <div className="menu__pie">
+          <button className="menu__item">
+            {icono(salir)}
+            Salir
+          </button>
+        </div>
       </aside>
     </>,
     capa,

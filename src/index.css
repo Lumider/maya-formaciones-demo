@@ -232,57 +232,59 @@ strong {
   display: grid;
   place-items: center;
 }
-.menu__usuaria {
+.menu__pedido {
   flex: none;
-  min-height: 100px;
   padding: 16px 24px;
+}
+.menu__boton-pedido {
+  width: 100%;
+  height: 44px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  background: #f8ded4;
-}
-.menu__avatar {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--c-fondo);
-  color: var(--c-naranja);
-  font-size: 24px;
-  line-height: 32px;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dc582a;
+  border-radius: 40px;
+  color: #dc582a;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
+  cursor: default;
 }
-.menu__datos {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.menu__nombre {
-  max-width: 100%;
-  font-size: 18px;
-  line-height: 24px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.menu__rol {
-  padding: 0 8px;
-  border: 1px solid #2eb0b4;
-  border-radius: 999px;
-  background: #d2f5f2;
-  color: #1a677e;
-  font-size: 10px;
-  line-height: 14px;
-  font-weight: 600;
+.menu__boton-pedido .menu__icono {
+  width: 16px;
+  height: 16px;
 }
 .menu__lista {
-  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
+}
+.menu__pie {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+/* Nivel 2: el grupo abierto se pinta en hueso y sus opciones van sangradas, sin icono */
+.menu__grupo {
+  display: flex;
+  flex-direction: column;
+}
+.menu__grupo--abierto {
+  background: #f8f7f4;
+}
+.menu__chevron {
+  flex: none;
+  margin-left: auto;
+  transition: transform 0.15s ease-in-out;
+}
+.menu__grupo--abierto .menu__chevron {
+  transform: rotate(180deg);
+}
+.menu__item--hijo {
+  padding-left: 55px;
+  font-weight: 400;
 }
 .menu__item {
   min-height: 56px;
@@ -297,6 +299,9 @@ strong {
 }
 .menu__item:active {
   background: var(--c-fondo-suave);
+}
+.menu__item {
+  width: 100%;
 }
 /* El icono se pinta con una máscara para tintarlo desde CSS */
 .menu__icono {
@@ -411,6 +416,7 @@ strong {
   bottom: 60px;
   padding: 12px 16px;
   border-radius: 8px;
+  z-index: 2; /* también sobre el menú lateral */
   background: var(--c-texto);
   color: #fff;
   font-size: 14px;
