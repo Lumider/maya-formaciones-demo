@@ -1,0 +1,60 @@
+# Preview de la rama en GitHub Pages SIN tocar producción:
+# la raíz del sitio se reconstruye desde main (queda idéntica) y esta rama
+# se publica bajo /preview/. Este workflow vive solo en la rama; al mergear, eliminarlo.
+name: Preview de rama en /preview/
+
+on:
+  push:
+    branches: [feedback-grushenka]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Build de main (producción, va a la raíz)
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: produccion
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        working-directory: produccion
+
+      # Build de la rama (va a /preview/)
+      - uses: actions/checkout@v4
+        with:
+          path: rama
+      - run: npm ci && npm run build
+        working-directory: rama
+
+      # Sitio final: raíz = main, /preview/ = rama
+      - run: |
+          mkdir -p sitio
+          cp -r produccion/dist/. sitio/
+          mkdir -p sitio/preview
+          cp -r rama/dist/. sitio/preview/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
