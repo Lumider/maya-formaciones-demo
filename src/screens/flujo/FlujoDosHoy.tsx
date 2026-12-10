@@ -37,9 +37,7 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
 
   const armarPlan = () => {
     if (!listo || opcion === null) return
-    // Esta pantalla no pide monto: se conserva el que ya tuviera ese mismo sueño.
-    const monto = previo?.opcion === opcion ? previo.monto : null
-    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto })
+    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto: null })
     sonar('avance')
     onArmarPlan()
   }

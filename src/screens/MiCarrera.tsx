@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NotaLegal } from '../components/NotaLegal'
 import { CONFIG } from '../config/demo.config'
-import { dinero, dineroLocal } from '../domain/format'
+import { dinero } from '../domain/format'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import { CaminoCarrera } from './carrera/CaminoCarrera'
@@ -32,7 +32,6 @@ export function MiCarrera() {
           <div className="sueno-card__texto">
             <span className="sueno-card__etiqueta">Tu sueño</span>
             <b>{sueno.texto}</b>
-            {sueno.monto !== null && <span>Meta: {dineroLocal(sueno.monto)}</span>}
           </div>
           <button className="sueno-card__editar" onClick={() => {
               sonar('toque')

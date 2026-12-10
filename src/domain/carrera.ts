@@ -1,5 +1,5 @@
 import { CONFIG, type Nivel, type Perfil } from '../config/demo.config'
-import { minusculaInicial, montoLocal } from './format'
+import { minusculaInicial } from './format'
 
 export type EstadoNodo = 'anterior' | 'actual' | 'siguiente' | 'masAdelante'
 
@@ -8,6 +8,7 @@ export interface Sueno {
   opcion: string
   /** Texto tal como lo eligió o escribió. */
   texto: string
+  /** Meta en dinero del sueño. Ya no se pide en la demo: siempre null (lo conserva el simulador). */
   monto: number | null
 }
 
@@ -24,13 +25,6 @@ export function estadoNodo(indiceNodo: number, indiceActual: number): EstadoNodo
 
 export function siguienteNivel(perfil: Perfil): Nivel | null {
   return CONFIG.niveles[indiceNivel(perfil) + 1] ?? null
-}
-
-/** Campañas para alcanzar el sueño ganando la cifra de Directora. null si no hay monto. */
-export function campanasParaElSueno(monto: number | null): number | null {
-  if (!monto || monto <= 0) return null
-  // La meta está en la moneda del país; la ganancia del config, en soles.
-  return Math.ceil(monto / montoLocal(CONFIG.gananciaDirectora))
 }
 
 /** Respuesta simulada de la Directora madre al mensaje de la Emprendedora. */

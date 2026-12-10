@@ -150,9 +150,6 @@
 .sueno__otro {
   margin-top: 12px;
 }
-.sueno__pregunta {
-  margin: 24px 0 16px;
-}
 
 /* Modal 3 */
 .confirmacion__foto {
@@ -265,9 +262,6 @@
 }
 .sueno-card__texto span:not(.sueno-card__etiqueta) {
   overflow-wrap: anywhere;
-}
-.sueno-card__apoyo {
-  color: #575b66;
 }
 .flujo__cabecera--tras-sueno {
   gap: 8px;

@@ -1,8 +1,8 @@
 import { HojaInferior } from '../../components/HojaInferior'
 import { NotaLegal } from '../../components/NotaLegal'
 import { CONFIG } from '../../config/demo.config'
-import { campanasParaElSueno, indiceNivel } from '../../domain/carrera'
-import { conMontos, dineroLocal } from '../../domain/format'
+import { indiceNivel } from '../../domain/carrera'
+import { conMontos } from '../../domain/format'
 import { useDemo } from '../../state/store'
 import trofeo from '../../assets/figma/mi-carrera-sin/award.png'
 
@@ -18,7 +18,6 @@ export function FlujoDosPlan({ onGuardar, onQuiero }: Props) {
   const sueno = mio.sueno
   const actual = indiceNivel(perfil)
   const pendientes = CONFIG.niveles.slice(actual + 1)
-  const campanas = campanasParaElSueno(sueno?.monto ?? null)
 
   return (
     <HojaInferior
@@ -39,12 +38,6 @@ export function FlujoDosPlan({ onGuardar, onQuiero }: Props) {
           <div className="sueno-card__texto">
             <span className="sueno-card__etiqueta">Tu sueño</span>
             <b>{sueno.texto}</b>
-            {sueno.monto !== null && <span>Meta: {dineroLocal(sueno.monto)}</span>}
-            {campanas !== null && (
-              <span className="sueno-card__apoyo">
-                Como Directora, saldría en {campanas === 1 ? '1 campaña' : `unas ${campanas} campañas`} de ganancia.
-              </span>
-            )}
           </div>
         </section>
       )}

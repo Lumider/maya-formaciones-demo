@@ -429,7 +429,6 @@ export const CONFIG = {
     otro: 'Otro',
     maxCaracteresOtro: 40,
     /** TODO: definir si el monto es obligatorio. */
-    montoObligatorio: false,
     /** El mismo sueño dicho en segunda persona, para los mensajes de la Directora. */
     segundaPersona: {
       'Comprar mi casa': 'comprar tu casa',

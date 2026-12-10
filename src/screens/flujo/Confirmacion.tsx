@@ -1,8 +1,7 @@
 import { HojaInferior } from '../../components/HojaInferior'
 import { NotaLegal } from '../../components/NotaLegal'
 import { CONFIG } from '../../config/demo.config'
-import { campanasParaElSueno } from '../../domain/carrera'
-import { dinero, dineroLocal } from '../../domain/format'
+import { dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
 import trofeo from '../../assets/figma/mi-carrera-sin/award.png'
 
@@ -22,10 +21,6 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
   const sueno = mio.sueno
   if (!sueno) return null
 
-  const campanas = campanasParaElSueno(sueno.monto)
-  const enCampanas =
-    campanas === null ? null : campanas === 1 ? 'en 1 campaña de ganancia' : `en unas ${campanas} campañas de ganancia`
-
   return (
     <HojaInferior
       etiqueta="Tu sueño ya tiene un camino"
@@ -44,7 +39,7 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
           <span className="sueno-card__etiqueta">Tu sueño</span>
           <b>{sueno.texto}</b>
           <span>
-            {sueno.monto !== null && `Meta: ${dineroLocal(sueno.monto)} · `}registrado en C{CONFIG.campana.actual}
+            Registrado en C{CONFIG.campana.actual}
           </span>
         </div>
       </section>
@@ -55,14 +50,7 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
         </h2>
         <p className="flujo__apoyo">
           Hoy ganas <b>{dinero(perfil.gananciaActual ?? 0)}</b> por campaña. Como Directora ganarías desde{' '}
-          <b>{dinero(CONFIG.gananciaDirectora)}*</b>
-          {enCampanas ? (
-            <>
-              : tu meta saldría <b>{enCampanas}</b>.
-            </>
-          ) : (
-            '.'
-          )}
+          <b>{dinero(CONFIG.gananciaDirectora)}*</b>.
         </p>
       </div>
 

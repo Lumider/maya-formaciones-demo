@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { HojaInferior } from '../../components/HojaInferior'
 import { CONFIG } from '../../config/demo.config'
-import { datosPais, dinero } from '../../domain/format'
+import { dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
 
 interface Props {
@@ -12,24 +12,21 @@ interface Props {
   onGuardado: () => void
 }
 
-/** Modal 2 · Sueño y monto. */
+/** Modal 2 · Sueño. */
 export function SuenoForm({ editando, onCerrar, onAtras, onGuardado }: Props) {
   const { mio, guardarSueno, sonar } = useDemo()
-  const { opciones, otro, maxCaracteresOtro, montoObligatorio } = CONFIG.suenos
+  const { opciones, otro, maxCaracteresOtro } = CONFIG.suenos
   const previo = editando ? mio.sueno : null
 
   const [opcion, setOpcion] = useState<string | null>(previo?.opcion ?? null)
   const [textoOtro, setTextoOtro] = useState(previo?.opcion === otro ? previo.texto : '')
-  const [monto, setMonto] = useState(previo?.monto ? String(previo.monto) : '')
 
   const esOtro = opcion === otro
-  const montoNumero = Number(monto) > 0 ? Math.round(Number(monto)) : null
-  const listo =
-    opcion !== null && (!esOtro || textoOtro.trim().length > 0) && (!montoObligatorio || montoNumero !== null)
+  const listo = opcion !== null && (!esOtro || textoOtro.trim().length > 0)
 
   const guardar = () => {
     if (!listo || opcion === null) return
-    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto: montoNumero })
+    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto: null })
     onGuardado()
   }
 
@@ -95,17 +92,6 @@ export function SuenoForm({ editando, onCerrar, onAtras, onGuardado }: Props) {
             onChange={(e) => setTextoOtro(e.target.value)}
           />
         )}
-
-        <h3 className="flujo__titulo sueno__pregunta">¿Cuánto cuesta ese sueño?</h3>
-        <fry-input-currency
-          currency={datosPais().moneda}
-          integer
-          name="monto"
-          placeholder="Ingresa el monto aproximado"
-          accessible-label="Monto aproximado de tu sueño"
-          value={monto}
-          onfryInput={(e: CustomEvent<{ value: string }>) => setMonto(e.detail.value)}
-        />
       </div>
     </HojaInferior>
   )
