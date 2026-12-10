@@ -25,7 +25,7 @@ src/
   config/demo.config.ts   única fuente de datos: perfiles, montos, requisitos, textos legales y URLs
   domain/                 reglas y textos calculados (camino de carrera, mensajes, formato de moneda)
   state/                  sesión, perfil activo y estado por perfil (localStorage) + rutas con hash
-  components/             piezas compartidas: hoja inferior, navegación, "Ver como", chat simulado
+  components/             piezas compartidas: hoja inferior, menú lateral, "Ver como", chat simulado
   screens/                una carpeta o archivo por pantalla
   styles/                 CSS por pantalla, sobre los tokens de FrYDA
   assets/figma/           imágenes e íconos exportados del Figma "MVP Formaciones"

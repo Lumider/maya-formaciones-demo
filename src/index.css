@@ -18,7 +18,6 @@
   --c-ambar: #b7791f;
   --c-rojo: #c0392b;
   --fuente: var(--fry-f-text-style-font-family, 'Maison Neue'), 'Helvetica Neue', Arial, system-ui, sans-serif;
-  --alto-nav: 80px;
   --sombra-hoja: 0 -8px 32px rgba(28, 31, 40, 0.18);
 }
 
@@ -170,6 +169,10 @@ strong {
   width: 32px;
   height: 32px;
 }
+.cabecera__menu img {
+  width: 32px;
+  height: 32px;
+}
 .cabecera__logo {
   position: absolute;
   left: 50%;
@@ -194,72 +197,123 @@ strong {
   height: 16px;
 }
 
-/* ---------- Navegación inferior (NavBar del Figma) ---------- */
-.nav {
-  position: relative;
-  flex: none;
-  display: flex;
-  align-items: stretch;
-  min-height: var(--alto-nav);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  /* Fondo sólido verde oscuro (Figma: content/feedback/success/darker = mint-100) */
-  background: var(--fry-p-color-mint-100, #0f2626);
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 24px rgba(15, 38, 38, 0.18);
-}
-/* Brillo sutil en el borde superior, en vez de la línea gris */
-.nav::before {
-  content: '';
+/* ---------- Menú lateral (como el de Maya en celular; reemplaza a la barra inferior) ---------- */
+.menu-fondo {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  border-radius: 20px 20px 0 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0));
+  inset: 0;
+  background: rgba(28, 31, 40, 0.8);
+  animation: aparecer 0.18s ease-out;
 }
-.nav__item {
-  flex: 1 0 0;
+.menu {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 320px;
+  max-width: calc(100% - 56px);
+  display: flex;
+  flex-direction: column;
+  background: var(--c-fondo);
+  overflow-y: auto;
+  scrollbar-width: none;
+  animation: entrar-menu 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.menu::-webkit-scrollbar {
+  display: none;
+}
+.menu__barra {
+  flex: none;
+  height: 64px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+}
+.menu__cerrar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.menu__usuaria {
+  flex: none;
+  min-height: 100px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #f8ded4;
+}
+.menu__avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-fondo);
+  color: var(--c-naranja);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+.menu__datos {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
   gap: 4px;
-  padding: 6px 0 4px;
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.1px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.62);
+}
+.menu__nombre {
+  max-width: 100%;
+  font-size: 18px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 0.2s ease;
 }
-/* El icono se pinta con una máscara para tintarlo desde CSS (blanco apagado / menta en la activa) */
-.nav__icono {
-  width: 48px;
-  height: 30px;
+.menu__rol {
+  padding: 0 8px;
+  border: 1px solid #2eb0b4;
   border-radius: 999px;
-  display: grid;
-  place-items: center;
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  background: #d2f5f2;
+  color: #1a677e;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
 }
-.nav__icono::before {
-  content: '';
-  width: 22px;
-  height: 22px;
+.menu__lista {
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.menu__item {
+  min-height: 56px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-align: left;
+}
+.menu__item:active {
+  background: var(--c-fondo-suave);
+}
+/* El icono se pinta con una máscara para tintarlo desde CSS */
+.menu__icono {
+  flex: none;
+  width: 24px;
+  height: 24px;
   background: currentColor;
   -webkit-mask: var(--icono) center / contain no-repeat;
   mask: var(--icono) center / contain no-repeat;
 }
-.nav__item:active .nav__icono {
-  transform: scale(0.92);
+.menu__item--activa {
+  color: var(--c-naranja);
 }
-.nav__item--activa {
-  color: #fff;
-  font-weight: 600;
-}
-.nav__item--activa .nav__icono {
-  background: rgba(106, 202, 201, 0.22);
-  color: var(--fry-p-color-mint-30, #9ce0df);
+@keyframes entrar-menu {
+  from {
+    transform: translateX(-100%);
+  }
 }
 
 /* ---------- Hoja inferior ---------- */
@@ -353,7 +407,8 @@ strong {
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--alto-nav) + 16px);
+  /* sobre la pastilla "Ver como" */
+  bottom: 60px;
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--c-texto);

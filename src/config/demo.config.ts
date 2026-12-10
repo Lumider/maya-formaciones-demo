@@ -725,7 +725,7 @@ export const CONFIG = {
   ] as Candidata[],
 
   /**
-   * Programas (pestaña de la barra inferior). Solo "Elige Crecer" está construido.
+   * Programas (sección del menú). Solo "Elige Crecer" está construido.
    * TODO validar con Comercial: bonos, escalones y duración del programa.
    */
   programas: {

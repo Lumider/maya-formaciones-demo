@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Aviso } from './components/Aviso'
 import { Cabecera } from './components/Cabecera'
 import { CapaContexto } from './components/Capa'
-import { NavInferior } from './components/NavInferior'
+import { MenuLateral } from './components/MenuLateral'
 import { VerComo } from './components/VerComo'
 import { ChatCandidata } from './screens/ChatCandidata'
 import { ChatDirectora } from './screens/ChatDirectora'
@@ -27,6 +27,8 @@ export default function App() {
   const ruta = useRuta()
   const { sesion, perfil } = useDemo()
   const [capa, setCapa] = useState<HTMLElement | null>(null)
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const cerrarMenu = useCallback(() => setMenuAbierto(false), [])
 
   const enConfig = !sesion || ruta === RUTAS.config
   const rutaValida = rutaExiste(ruta, perfil.grupo)
@@ -45,7 +47,6 @@ export default function App() {
   }
 
   const enChat = ruta.startsWith('/chat/')
-  const conNav = perfil.grupo !== 'lider' && !enChat
 
   return (
     <div className="app">
@@ -60,15 +61,15 @@ export default function App() {
           <ChatCandidata id={ruta.slice(RUTAS.chatCandidata.length)} />
         ) : (
           <>
-            <Cabecera />
+            <Cabecera onAbrirMenu={() => setMenuAbierto(true)} />
             <main className="pantalla" key={`${perfil.sigla}:${ruta}`}>
               <Pantalla ruta={ruta} />
             </main>
-            {conNav && <NavInferior ruta={ruta} />}
+            {menuAbierto && <MenuLateral ruta={ruta} onCerrar={cerrarMenu} />}
           </>
         )}
         <FlujoCarrera />
-        {!enChat && <VerComo ruta={ruta} conNav={conNav} />}
+        {!enChat && <VerComo ruta={ruta} />}
         <Aviso />
         <div className="capa" ref={setCapa} />
       </CapaContexto.Provider>

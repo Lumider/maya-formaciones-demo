@@ -6,9 +6,6 @@
   left: 12px;
   bottom: 16px;
 }
-.vercomo--sobre-nav {
-  bottom: calc(var(--alto-nav) + 12px);
-}
 .vercomo-pastilla {
   padding: 6px 12px;
   border-radius: 999px;

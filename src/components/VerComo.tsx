@@ -7,9 +7,9 @@ import { useCapa } from './Capa'
 
 /**
  * Panel "Ver como": herramienta de la demo (no es parte del producto).
- * Arranca minimizado como pastilla sobre la navegación inferior.
+ * Arranca minimizado como pastilla en la esquina inferior.
  */
-export function VerComo({ ruta, conNav }: { ruta: string; conNav: boolean }) {
+export function VerComo({ ruta }: { ruta: string }) {
   const capa = useCapa()
   const { sesion, sigla, perfil, hayHojaAbierta, cambiarPerfil, reiniciar } = useDemo()
   const [abierto, setAbierto] = useState(false)
@@ -26,7 +26,7 @@ export function VerComo({ ruta, conNav }: { ruta: string; conNav: boolean }) {
   if (!sesion.mostrarPanel) {
     return createPortal(
       <button
-        className={`vercomo-ajustes ${conNav ? 'vercomo--sobre-nav' : ''}`}
+        className="vercomo-ajustes"
         onClick={alReiniciar}
         aria-label="Reiniciar la demo"
       >
@@ -46,13 +46,11 @@ export function VerComo({ ruta, conNav }: { ruta: string; conNav: boolean }) {
     setAbierto(false)
   }
 
-  const posicion = conNav ? 'vercomo--sobre-nav' : ''
-
   return createPortal(
     abierto ? (
       <>
         <div className="vercomo-fuera" onClick={() => setAbierto(false)} />
-        <aside className={`vercomo ${posicion}`} aria-label="Ver como">
+        <aside className="vercomo" aria-label="Ver como">
           <div className="vercomo__cabecera">
             <b>Ver como</b>
             <span className="vercomo__demo">DEMO</span>
@@ -84,7 +82,7 @@ export function VerComo({ ruta, conNav }: { ruta: string; conNav: boolean }) {
         </aside>
       </>
     ) : (
-      <button className={`vercomo-pastilla ${posicion}`} onClick={() => setAbierto(true)}>
+      <button className="vercomo-pastilla" onClick={() => setAbierto(true)}>
         Ver como · <b>{sigla}</b>
       </button>
     ),

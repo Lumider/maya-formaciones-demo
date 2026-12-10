@@ -24,7 +24,7 @@ function sinTildes(texto: string): string {
 }
 
 /**
- * Programas (pestaña de la barra inferior). La Emprendedora sigue a las consultoras de su grupo;
+ * Programas (sección del menú). La Emprendedora sigue a las consultoras de su grupo;
  * la Directora Junior o Senior, a sus CEM y CEM Senior. Solo "Elige Crecer" está construido.
  */
 export function Programas() {
