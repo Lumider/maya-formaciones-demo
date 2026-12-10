@@ -36,20 +36,14 @@ interface Entrada extends Opcion {
   hijos?: Opcion[]
 }
 
-const MI_NEGOCIO: Entrada = {
+const miNegocio = (hijos: string[]): Entrada => ({
   etiqueta: 'Mi Negocio',
   icono: estrella,
   iconoAbierto: estrellaLlena,
   destino: 'nada',
-  hijos: [
-    { etiqueta: 'Mi Campaña', destino: { ruta: RUTAS.miNegocio } },
-    { etiqueta: 'Historial de Pedidos', destino: 'aviso' },
-    { etiqueta: 'Reporte de Status de Pedidos', destino: 'aviso' },
-    { etiqueta: 'Cuadrante A', destino: 'aviso' },
-    { etiqueta: 'PAR+', destino: 'aviso' },
-    { etiqueta: 'Reportes', destino: 'aviso' },
-  ],
-}
+  // "Mi Campaña" lleva a la pantalla Mi Negocio de la demo; el resto queda fuera de alcance.
+  hijos: hijos.map((etiqueta) => ({ etiqueta, destino: etiqueta === 'Mi Campaña' ? { ruta: RUTAS.miNegocio } : 'aviso' })),
+})
 const misDirectoras = (emprendedoras: Destino): Entrada => ({
   etiqueta: 'Mis Directoras',
   icono: directoras,
@@ -61,8 +55,8 @@ const misDirectoras = (emprendedoras: Destino): Entrada => ({
     { etiqueta: 'PAR+', destino: 'aviso' },
   ],
 })
+const GRUPO_PERSONAL: Entrada = { etiqueta: 'Mi Grupo Personal', icono: grupoPersonal, destino: 'aviso' }
 const RESTO: Entrada[] = [
-  { etiqueta: 'Mi Grupo Personal', icono: grupoPersonal, destino: 'aviso' },
   { etiqueta: 'Mis Herramientas', icono: herramientas, destino: 'aviso' },
   { etiqueta: 'Mis Cursos', icono: cursos, destino: 'aviso' },
   { etiqueta: 'Incorporación', icono: incorporacion, destino: 'aviso' },
@@ -71,28 +65,29 @@ const INICIO: Entrada = { etiqueta: 'Inicio', icono: inicio, destino: { ruta: RU
 const PROGRAMAS: Entrada = { etiqueta: 'Programas', icono: programas, destino: { ruta: RUTAS.programas } }
 
 /**
- * Estructura del menú por perfil. La de Directora replica el menú real de Maya (niveles 1 y 2)
- * y suma las secciones propias de la demo (Programas y Formaciones).
- * TODO: los menús de Emprendedora y Líder son provisionales (derivados del de Directora)
- * hasta inspeccionar los reales en Maya.
+ * Estructura del menú por perfil, tomada del menú real de Maya (niveles 1 y 2) más las secciones
+ * propias de la demo (Programas y Formaciones o Mi carrera). Directora: sesión DIR SSE.
+ * Emprendedora: sesión de Consultora (CNS); CEM y CES usan el mismo hasta confirmar los suyos.
+ * TODO: el menú de Líder es provisional (derivado del de Directora) hasta inspeccionar el real.
  */
 const MENU: Record<Grupo, Entrada[]> = {
   directora: [
     INICIO,
-    MI_NEGOCIO,
+    miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reporte de Status de Pedidos', 'Cuadrante A', 'PAR+', 'Reportes']),
     misDirectoras('aviso'),
+    GRUPO_PERSONAL,
     ...RESTO,
     PROGRAMAS,
     { etiqueta: 'Formaciones', icono: carrera, destino: { ruta: RUTAS.formaciones } },
   ],
   emprendedora: [
     INICIO,
-    MI_NEGOCIO,
+    miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reportes']),
     ...RESTO,
     PROGRAMAS,
     { etiqueta: 'Mi carrera', icono: carrera, destino: { ruta: RUTAS.miCarrera } },
   ],
-  lider: [INICIO, misDirectoras({ ruta: RUTAS.emprendedoras }), ...RESTO],
+  lider: [INICIO, misDirectoras({ ruta: RUTAS.emprendedoras }), GRUPO_PERSONAL, ...RESTO],
 }
 
 const esRuta = (d: Destino, ruta: string) => typeof d === 'object' && d.ruta === ruta
