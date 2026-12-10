@@ -343,3 +343,50 @@
   background: #fce5e4;
   color: #792623;
 }
+
+/* Tu sueño y tu intención de ser Directora (lo que deja el flujo de carrera) */
+.mi-sueno__sueno {
+  padding: 16px 4px 16px 16px;
+}
+.mi-sueno__intencion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--c-fondo-hueso);
+}
+.mi-sueno__intencion > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mi-sueno__intencion b {
+  font-size: 16px;
+  line-height: 24px;
+}
+.mi-sueno__rotulo {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-texto-suave);
+}
+.mi-sueno__check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-verde);
+  color: #fff;
+}
+.mi-sueno__quiero {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid var(--c-naranja);
+  border-radius: 40px;
+  color: var(--c-naranja);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}

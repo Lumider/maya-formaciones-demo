@@ -13,14 +13,16 @@ import { SuenoForm } from './SuenoForm'
  * "Ver cómo se gana" abre un selector con dos variantes, para compararlas en entrevistas:
  * - Guiado: Beneficios → Sueño → Confirmación.
  * - Directo (2 pantallas): Tu hoy (brecha + sueño) → Tu plan (compromiso al final).
+ * Lo que captura (sueño e intención de ser Directora) vive en Mi Campaña: al salir del flujo
+ * se llega ahí. Al editar el sueño se vuelve a la pantalla desde la que se abrió.
  */
 export function FlujoCarrera() {
   const { flujo, perfil, abrirFlujo, cerrarFlujo, aceptarPlan, sonar, avisar } = useDemo()
   if (!flujo || perfil.grupo !== 'emprendedora') return null
 
-  const irAMiCarrera = () => {
+  const irAMiCampana = () => {
     cerrarFlujo()
-    navegar(RUTAS.miCarrera)
+    if (!flujo.editando) navegar(RUTAS.miNegocio)
   }
 
   switch (flujo.paso) {
@@ -33,8 +35,10 @@ export function FlujoCarrera() {
         />
       )
     case 'beneficios':
-      // "Más adelante" no guarda nada: el banner de Mi carrera queda como invitación.
-      return <Beneficios onMasAdelante={irAMiCarrera} onQuiero={() => {
+      // "Más adelante" no guarda nada: el banner de Mi Campaña queda como invitación.
+      // "Sí, quiero" registra la intención de ser Directora.
+      return <Beneficios onMasAdelante={irAMiCampana} onQuiero={() => {
+            aceptarPlan()
             sonar('avance')
             abrirFlujo('sueno')
           }} />
@@ -42,12 +46,12 @@ export function FlujoCarrera() {
       return (
         <SuenoForm
           editando={flujo.editando}
-          onCerrar={irAMiCarrera}
-          onAtras={() => (flujo.editando ? irAMiCarrera() : abrirFlujo('beneficios'))}
+          onCerrar={irAMiCampana}
+          onAtras={() => (flujo.editando ? irAMiCampana() : abrirFlujo('beneficios'))}
           onGuardado={() => {
             // Registrar el sueño es el logro de este flujo: se celebra.
             sonar('logro')
-            if (flujo.editando) irAMiCarrera()
+            if (flujo.editando) irAMiCampana()
             else abrirFlujo('confirmacion')
           }}
         />
@@ -55,7 +59,7 @@ export function FlujoCarrera() {
     case 'confirmacion':
       return (
         <Confirmacion
-          onSalir={irAMiCarrera}
+          onSalir={irAMiCampana}
           onSimular={() => {
             cerrarFlujo()
             navegar(RUTAS.simulador)
@@ -63,17 +67,17 @@ export function FlujoCarrera() {
         />
       )
     case 'hoy':
-      return <FlujoDosHoy onMasAdelante={irAMiCarrera} onArmarPlan={() => abrirFlujo('plan')} />
+      return <FlujoDosHoy onMasAdelante={irAMiCampana} onArmarPlan={() => abrirFlujo('plan')} />
     case 'plan':
       return (
         <FlujoDosPlan
-          onGuardar={irAMiCarrera}
+          onGuardar={irAMiCampana}
           onQuiero={() => {
             // Aceptar el plan es la captura de intención de esta variante: se celebra y se registra.
             aceptarPlan()
             sonar('logro')
             avisar(CONFIG.flujoDos.plan.avisoIntencion)
-            irAMiCarrera()
+            irAMiCampana()
           }}
         />
       )

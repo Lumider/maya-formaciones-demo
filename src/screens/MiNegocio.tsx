@@ -11,9 +11,10 @@ import estrellaChica from '../assets/figma/mi-negocio/venta-star-small.png'
 import estrellaGrande from '../assets/figma/mi-negocio/venta-star-large.png'
 import monedero from '../assets/figma/mi-negocio/coinpurse.png'
 import alerta from '../assets/figma/mi-negocio/alert.png'
+import trofeo from '../assets/figma/mi-carrera-sin/award.png'
 
 export function MiNegocio() {
-  const { sesion, perfil, mio, abrirFlujo, abrirPopupBono, avisar } = useDemo()
+  const { sesion, perfil, mio, abrirFlujo, abrirPopupBono, avisar, aceptarPlan, sonar } = useDemo()
   const { actual } = CONFIG.campana
   const campanas = [actual, actual - 1, actual - 2]
   const fueraDeAlcance = () => avisar('Fuera del alcance de esta demo')
@@ -30,6 +31,13 @@ export function MiNegocio() {
 
   // Banner de carrera: solo Emprendedoras que aún no registran su sueño.
   const conBannerCarrera = perfil.grupo === 'emprendedora' && !mio.sueno
+  // Lo que dejó el flujo de carrera vive aquí: su sueño (editable) y su intención de ser Directora.
+  const sueno = perfil.grupo === 'emprendedora' ? mio.sueno : null
+  const quieroSerDirectora = () => {
+    aceptarPlan()
+    sonar('logro')
+    avisar(CONFIG.flujoDos.plan.avisoIntencion)
+  }
   // Banner del bono: Directoras Junior y Senior. Siempre abre Formaciones con el popup.
   const conBannerBono = perfil.grupo === 'directora'
   const verBono = () => {
@@ -59,6 +67,51 @@ export function MiNegocio() {
           </button>
         ))}
       </div>
+
+      {sueno && (
+        <section className="tarjeta mi-sueno" aria-label="Tu sueño y tu intención">
+          <div className="sueno-card mi-sueno__sueno">
+            <img className="sueno-card__trofeo" src={trofeo} alt="" />
+            <div className="sueno-card__texto">
+              <span className="sueno-card__etiqueta">Tu sueño</span>
+              <b>{sueno.texto}</b>
+            </div>
+            <button
+              className="sueno-card__editar"
+              onClick={() => {
+                sonar('toque')
+                abrirFlujo('sueno', true)
+              }}
+              aria-label="Editar tu sueño"
+            >
+              <fry-icon name="edit-01-outline" color="#c94e22" />
+            </button>
+          </div>
+          {mio.planAceptado ? (
+            <div className="mi-sueno__intencion mi-sueno__intencion--registrada">
+              <span className="mi-sueno__check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 8.5l3.2 3L13 4.5" />
+                </svg>
+              </span>
+              <div>
+                <span className="mi-sueno__rotulo">Tu intención</span>
+                <b>Quiero ser Directora</b>
+              </div>
+            </div>
+          ) : (
+            <div className="mi-sueno__intencion">
+              <div>
+                <span className="mi-sueno__rotulo">Tu intención</span>
+                <b>¿Quieres ser Directora?</b>
+              </div>
+              <button className="mi-sueno__quiero" onClick={quieroSerDirectora}>
+                Sí, quiero
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="tarjeta ganancia">
         <div className="ganancia__cuerpo">

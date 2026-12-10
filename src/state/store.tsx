@@ -33,7 +33,10 @@ export interface MensajeEnviado {
 /** Estado propio de cada perfil; cambiar de perfil no borra el de los otros. */
 export interface EstadoPerfil {
   sueno: Sueno | null
-  /** true = aceptó recorrer su plan hacia Directora (intención registrada, flujo de 2 pantallas). */
+  /**
+   * true = dijo que quiere ser Directora (intención registrada): "Sí, quiero" en el flujo guiado,
+   * "Quiero recorrerlo" en el de 2 pantallas o "Quiero ser Directora" en Mi Campaña.
+   */
   planAceptado: boolean
   /** Mensajes enviados por chat simulado (clave = id del chat). */
   chats: Record<string, MensajeEnviado[]>
