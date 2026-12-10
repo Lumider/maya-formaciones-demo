@@ -38,18 +38,18 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
         </>
       }
     >
-      <div className="confirmacion__sueno">
-        <img className="confirmacion__trofeo" src={trofeo} alt="" />
-        <div>
-          <span className="confirmacion__etiqueta">Tu sueño</span>
-          <b className="confirmacion__texto">{sueno.texto}</b>
-          <span className="confirmacion__meta">
+      <section className="sueno-card sueno-card--hoja">
+        <img className="sueno-card__trofeo" src={trofeo} alt="" />
+        <div className="sueno-card__texto">
+          <span className="sueno-card__etiqueta">Tu sueño</span>
+          <b>{sueno.texto}</b>
+          <span>
             {sueno.monto !== null && `Meta: ${dineroLocal(sueno.monto)} · `}registrado en C{CONFIG.campana.actual}
           </span>
         </div>
-      </div>
+      </section>
 
-      <div className="flujo__cabecera">
+      <div className="flujo__cabecera flujo__cabecera--tras-sueno">
         <h2 className="flujo__titulo">
           {sesion?.nombre ? `${sesion.nombre}, tu` : '¡Tu'} sueño ya tiene un camino{sesion?.nombre ? '' : '!'}
         </h2>

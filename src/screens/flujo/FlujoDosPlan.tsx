@@ -4,6 +4,7 @@ import { CONFIG } from '../../config/demo.config'
 import { campanasParaElSueno, indiceNivel } from '../../domain/carrera'
 import { conMontos, dineroLocal } from '../../domain/format'
 import { useDemo } from '../../state/store'
+import trofeo from '../../assets/figma/mi-carrera-sin/award.png'
 
 interface Props {
   onGuardar: () => void
@@ -33,28 +34,29 @@ export function FlujoDosPlan({ onGuardar, onQuiero }: Props) {
       }
     >
       {sueno && (
-        <div className="plan__sueno">
-          <span className="plan__sueno-etiqueta">Tu sueño</span>
-          <b>
-            {sueno.texto}
-            {sueno.monto !== null && ` · ${dineroLocal(sueno.monto)}`}
-          </b>
-          {campanas !== null && (
-            <span>
-              Como Directora, saldría en {campanas === 1 ? '1 campaña' : `unas ${campanas} campañas`} de ganancia.
-            </span>
-          )}
-        </div>
+        <section className="sueno-card sueno-card--hoja sueno-card--con-x">
+          <img className="sueno-card__trofeo" src={trofeo} alt="" />
+          <div className="sueno-card__texto">
+            <span className="sueno-card__etiqueta">Tu sueño</span>
+            <b>{sueno.texto}</b>
+            {sueno.monto !== null && <span>Meta: {dineroLocal(sueno.monto)}</span>}
+            {campanas !== null && (
+              <span className="sueno-card__apoyo">
+                Como Directora, saldría en {campanas === 1 ? '1 campaña' : `unas ${campanas} campañas`} de ganancia.
+              </span>
+            )}
+          </div>
+        </section>
       )}
 
-      <div className="flujo__cabecera flujo__cabecera--con-x">
+      <div className={`flujo__cabecera ${sueno ? 'flujo__cabecera--tras-sueno' : 'flujo__cabecera--con-x'}`}>
         <h2 className="flujo__titulo">Tu plan hacia Directora</h2>
         <p className="flujo__apoyo">Desde donde estás hoy, paso a paso:</p>
       </div>
 
       <ol className="plan__etapas">
         <li className="plan__etapa plan__etapa--actual">
-          <span className="plan__paso">Hoy</span>
+          <span className="plan__etiqueta-paso">Hoy</span>
           <span>
             <b>{CONFIG.niveles[actual].nombre} — estás aquí</b>
             {perfil.avance && <p className="plan__falta">{conMontos(perfil.avance.texto)}</p>}
@@ -62,7 +64,7 @@ export function FlujoDosPlan({ onGuardar, onQuiero }: Props) {
         </li>
         {pendientes.map((nivel, i) => (
           <li className="plan__etapa" key={nivel.id}>
-            <span className="plan__paso">Paso {i + 1}</span>
+            <span className="plan__etiqueta-paso">Paso {i + 1}</span>
             <span>
               <b>{nivel.nombre}</b>
               {nivel.resumenPlan && <p>{conMontos(nivel.resumenPlan)}</p>}
@@ -72,7 +74,7 @@ export function FlujoDosPlan({ onGuardar, onQuiero }: Props) {
       </ol>
 
       <div className="plan__acompanamiento">
-        <fry-icon name="info-outline" size="20" />
+        <fry-icon name="info-outline" />
         <span>
           Tu Directora <b>{directoraMadre}</b> {plan.acompanamiento}
         </span>

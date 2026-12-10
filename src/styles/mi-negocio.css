@@ -196,47 +196,49 @@
   font-weight: 500;
   color: var(--c-texto);
 }
+/* "¿Qué es?": mismo enlace subrayado que .enlace, en tamaño de apoyo */
 .desglose__que-es {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
   margin-left: 8px;
-  padding: 0 8px;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 16px;
+  font-weight: 600;
+  text-decoration: underline;
   color: var(--c-naranja);
-  border: 1px solid currentColor;
-  border-radius: 10px;
-  vertical-align: 2px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.desglose__que-es:active {
+  color: var(--c-naranja-oscuro);
 }
 .desglose__subfila {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin: 4px 0 0 10px;
-  padding-left: 10px;
+  margin: 4px 0 0 4px;
+  padding-left: 12px;
   border-left: 2px solid var(--c-borde);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 12px;
+  line-height: 16px;
   color: #575b66;
 }
 .desglose__subfila span:last-child {
   white-space: nowrap;
 }
 .desglose__nota {
-  margin: 4px 0 0 10px;
-  padding-left: 10px;
+  margin-top: 4px;
   font-size: 12px;
   line-height: 16px;
-  color: var(--c-texto-sutil);
+  color: #575b66;
 }
 .desglose__alerta {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
   background: var(--c-banner-crema);
   font-size: 12px;
   line-height: 16px;
@@ -244,7 +246,6 @@
 }
 .desglose__alerta fry-icon {
   flex: none;
-  margin-top: 1px;
 }
 
 /* Card "Venta Personal actual" */

@@ -122,7 +122,7 @@ export function MiNegocio() {
                             aria-label={`Qué es ${linea.concepto}`}
                           >
                             ¿Qué es?
-                            <fry-icon name="chevron-right-outline" size="12" />
+                            <fry-icon name="chevron-right-outline" size="16" />
                           </button>
                         )}
                       </span>

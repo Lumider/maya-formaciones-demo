@@ -5,6 +5,13 @@ import { CONFIG } from '../../config/demo.config'
 import { estadoNodo, indiceNivel } from '../../domain/carrera'
 import { datosPais, dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
+import trofeo from '../../assets/figma/mi-carrera-sin/node-trophy.svg'
+import estrellaGris from '../../assets/figma/mi-carrera-sin/node-star-grey-24.svg'
+import estrellaBlanca from '../../assets/figma/mi-carrera-sin/node-star-white.svg'
+import check from '../../assets/figma/mi-carrera-sin/node-check-white.svg'
+
+// Mismos íconos de nodo que el CaminoCarrera de Mi carrera.
+const ICONOS_NODO = { anterior: check, actual: estrellaBlanca, siguiente: estrellaGris, masAdelante: estrellaGris } as const
 
 interface Props {
   onMasAdelante: () => void
@@ -70,18 +77,17 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
       <div className="camino-mini" aria-label="Tu posición en la carrera">
         {CONFIG.niveles.map((n, i) => {
           const estado = estadoNodo(i, actual)
+          const esMeta = n.id === 'directora' && estado !== 'actual' && estado !== 'anterior'
           return (
-            <span key={n.id} className={`camino-mini__nodo camino-mini__nodo--${estado}`}>
-              <span className="camino-mini__punto">{estado === 'anterior' ? '✓' : ''}</span>
-              <small>
-                {n.corto}
-                {estado === 'actual' && (
-                  <>
-                    <br />
-                    estás aquí
-                  </>
-                )}
-              </small>
+            <span
+              key={n.id}
+              className={`camino-mini__nodo camino-mini__nodo--${estado} ${esMeta ? 'camino-mini__nodo--meta' : ''}`}
+            >
+              <span className="camino-mini__punto">
+                <img src={esMeta ? trofeo : ICONOS_NODO[estado]} alt="" />
+              </span>
+              <small>{n.corto}</small>
+              {estado === 'actual' && <span className="nodo__aqui">Estás aquí</span>}
             </span>
           )
         })}
@@ -106,7 +112,7 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
         ) : (
           <button className="brecha__play" onClick={verVideo}>
             <span className="brecha__play-boton">
-              <fry-icon name="play-filled" size="16" />
+              <fry-icon name="play-filled" size="20" />
             </span>
             {hoy.video}
           </button>
