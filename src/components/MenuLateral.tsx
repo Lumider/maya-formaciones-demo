@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import type { Grupo } from '../config/demo.config'
+import type { Perfil } from '../config/demo.config'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import { useCapa } from './Capa'
@@ -64,30 +64,38 @@ const RESTO: Entrada[] = [
 const INICIO: Entrada = { etiqueta: 'Inicio', icono: inicio, destino: { ruta: RUTAS.inicio } }
 const PROGRAMAS: Entrada = { etiqueta: 'Programas', icono: programas, destino: { ruta: RUTAS.programas } }
 
+const MI_CARRERA: Entrada = { etiqueta: 'Mi carrera', icono: carrera, destino: { ruta: RUTAS.miCarrera } }
+
 /**
  * Estructura del menú por perfil, tomada del menú real de Maya (niveles 1 y 2) más las secciones
- * propias de la demo (Programas y Formaciones o Mi carrera). Directora: sesión DIR SSE.
- * Emprendedora: sesión de Consultora (CNS); CEM y CES usan el mismo hasta confirmar los suyos.
+ * propias de la demo (Programas y Formaciones o Mi carrera). Sesiones inspeccionadas: Consultora
+ * (CNS), Emprendedora (CEM) y Directora (DIR SSE). CES usa el menú de CEM hasta confirmar el suyo.
  * TODO: el menú de Líder es provisional (derivado del de Directora) hasta inspeccionar el real.
  */
-const MENU: Record<Grupo, Entrada[]> = {
-  directora: [
+function menuDe(perfil: Perfil): Entrada[] {
+  if (perfil.grupo === 'lider') return [INICIO, misDirectoras({ ruta: RUTAS.emprendedoras }), GRUPO_PERSONAL, ...RESTO]
+  if (perfil.grupo === 'directora') {
+    return [
+      INICIO,
+      miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reporte de Status de Pedidos', 'Cuadrante A', 'PAR+', 'Reportes']),
+      misDirectoras('aviso'),
+      GRUPO_PERSONAL,
+      ...RESTO,
+      PROGRAMAS,
+      { etiqueta: 'Formaciones', icono: carrera, destino: { ruta: RUTAS.formaciones } },
+    ]
+  }
+  if (perfil.sigla === 'CNS') {
+    return [INICIO, miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reportes']), ...RESTO, PROGRAMAS, MI_CARRERA]
+  }
+  return [
     INICIO,
-    miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reporte de Status de Pedidos', 'Cuadrante A', 'PAR+', 'Reportes']),
-    misDirectoras('aviso'),
+    miNegocio(['Mi Campaña', 'Incorpora y Gana', 'Historial de Pedidos', 'Reportes']),
     GRUPO_PERSONAL,
     ...RESTO,
     PROGRAMAS,
-    { etiqueta: 'Formaciones', icono: carrera, destino: { ruta: RUTAS.formaciones } },
-  ],
-  emprendedora: [
-    INICIO,
-    miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reportes']),
-    ...RESTO,
-    PROGRAMAS,
-    { etiqueta: 'Mi carrera', icono: carrera, destino: { ruta: RUTAS.miCarrera } },
-  ],
-  lider: [INICIO, misDirectoras({ ruta: RUTAS.emprendedoras }), GRUPO_PERSONAL, ...RESTO],
+    MI_CARRERA,
+  ]
 }
 
 const esRuta = (d: Destino, ruta: string) => typeof d === 'object' && d.ruta === ruta
@@ -101,7 +109,7 @@ export function MenuLateral({ ruta, onCerrar }: { ruta: string; onCerrar: () => 
   const capa = useCapa()
   const { perfil, registrarHoja, avisar, elegirFiltroEmprendedoras } = useDemo()
   const cerrarRef = useRef<HTMLButtonElement>(null)
-  const entradas = MENU[perfil.grupo]
+  const entradas = menuDe(perfil)
   // Arranca abierto el grupo que contiene la pantalla actual; puede haber varios abiertos a la vez.
   const [abiertos, setAbiertos] = useState<string[]>(() =>
     entradas.filter((e) => e.hijos?.some((h) => esRuta(h.destino, ruta))).map((e) => e.etiqueta),
