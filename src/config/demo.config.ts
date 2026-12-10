@@ -440,8 +440,8 @@ export const CONFIG = {
   },
 
   legales: {
-    ganancia: '*Ganancia estimada referencial por campaña (4 semanas).',
-    simulador: '*Ganancia estimada referencial por campaña (4 semanas). El plan es una proyección, no una promesa de ingresos.',
+    ganancia: '*Ganancia estimada referencial por campaña.',
+    simulador: '*Ganancia estimada referencial por campaña. El plan es una proyección, no una promesa de ingresos.',
     bono: '*Bono referencial, sujeto a las condiciones del programa de formación.',
   },
 
