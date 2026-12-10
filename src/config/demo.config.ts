@@ -566,8 +566,8 @@ export const CONFIG = {
           titulo: 'Venta Grupo Personal',
           // TODO validar con Comercial el reparto del 4% y el 2%.
           lineas: [
-            { concepto: '4% de la venta de tus consultoras en Nivel 1', monto: 450 },
-            { concepto: '2% de la venta de tus consultoras en Nivel 2', monto: 200 },
+            { concepto: '4% de la venta de tus hijas', monto: 450 },
+            { concepto: '2% de la venta de tus nietas', monto: 200 },
           ],
         },
         { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 120 }] },
