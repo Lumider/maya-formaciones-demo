@@ -69,7 +69,7 @@ const MI_CARRERA: Entrada = { etiqueta: 'Mi carrera', icono: carrera, destino: {
 /**
  * Estructura del menú por perfil, tomada del menú real de Maya (niveles 1 y 2) más las secciones
  * propias de la demo (Programas y Formaciones o Mi carrera). Sesiones inspeccionadas: Consultora
- * (CNS), Emprendedora (CEM) y Directora (DIR SSE). CES usa el menú de CEM hasta confirmar el suyo.
+ * (CNS), Emprendedora (CEM y CES, que comparten menú) y Directora (DIR SSE).
  * TODO: el menú de Líder es provisional (derivado del de Directora) hasta inspeccionar el real.
  */
 function menuDe(perfil: Perfil): Entrada[] {
