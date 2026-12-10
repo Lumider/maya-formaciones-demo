@@ -15,7 +15,6 @@ import cursos from '../assets/figma/menu/cursos.svg'
 import incorporacion from '../assets/figma/menu/incorporacion.svg'
 import contacto from '../assets/figma/menu/contacto.svg'
 import salir from '../assets/figma/menu/salir.svg'
-import programas from '../assets/figma/nav/nav-award.svg'
 import carrera from '../assets/figma/nav/nav-carrera.svg'
 
 /**
@@ -62,13 +61,11 @@ const RESTO: Entrada[] = [
   { etiqueta: 'Incorporación', icono: incorporacion, destino: 'aviso' },
 ]
 const INICIO: Entrada = { etiqueta: 'Inicio', icono: inicio, destino: { ruta: RUTAS.inicio } }
-const PROGRAMAS: Entrada = { etiqueta: 'Programas', icono: programas, destino: { ruta: RUTAS.programas } }
-
-const MI_CARRERA: Entrada = { etiqueta: 'Mi carrera', icono: carrera, destino: { ruta: RUTAS.miCarrera } }
 
 /**
- * Estructura del menú por perfil, tomada del menú real de Maya (niveles 1 y 2) más las secciones
- * propias de la demo (Programas y Formaciones o Mi carrera). Sesiones inspeccionadas: Consultora
+ * Estructura del menú por perfil, tomada del menú real de Maya (niveles 1 y 2). De las secciones
+ * propias de la demo solo se suma Formaciones (Directoras); Programas y Mi carrera no van en el
+ * menú y se llega a ellas desde las pantallas. Sesiones inspeccionadas: Consultora
  * (CNS), Emprendedora (CEM y CES, que comparten menú) y Directora (DIR SSE).
  * TODO: el menú de Líder es provisional (derivado del de Directora) hasta inspeccionar el real.
  */
@@ -81,20 +78,17 @@ function menuDe(perfil: Perfil): Entrada[] {
       misDirectoras('aviso'),
       GRUPO_PERSONAL,
       ...RESTO,
-      PROGRAMAS,
       { etiqueta: 'Formaciones', icono: carrera, destino: { ruta: RUTAS.formaciones } },
     ]
   }
   if (perfil.sigla === 'CNS') {
-    return [INICIO, miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reportes']), ...RESTO, PROGRAMAS, MI_CARRERA]
+    return [INICIO, miNegocio(['Mi Campaña', 'Historial de Pedidos', 'Reportes']), ...RESTO]
   }
   return [
     INICIO,
     miNegocio(['Mi Campaña', 'Incorpora y Gana', 'Historial de Pedidos', 'Reportes']),
     GRUPO_PERSONAL,
     ...RESTO,
-    PROGRAMAS,
-    MI_CARRERA,
   ]
 }
 
