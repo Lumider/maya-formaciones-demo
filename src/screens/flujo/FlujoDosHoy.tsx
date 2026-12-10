@@ -3,7 +3,7 @@ import { HojaInferior } from '../../components/HojaInferior'
 import { NotaLegal } from '../../components/NotaLegal'
 import { CONFIG } from '../../config/demo.config'
 import { estadoNodo, indiceNivel } from '../../domain/carrera'
-import { datosPais, dinero } from '../../domain/format'
+import { dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
 import trofeo from '../../assets/figma/mi-carrera-sin/node-trophy.svg'
 import estrellaGris from '../../assets/figma/mi-carrera-sin/node-star-grey-24.svg'
@@ -30,7 +30,6 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
   const previo = mio.sueno
   const [opcion, setOpcion] = useState<string | null>(previo?.opcion ?? null)
   const [textoOtro, setTextoOtro] = useState(previo?.opcion === otro ? previo.texto : '')
-  const [monto, setMonto] = useState(previo?.monto ? String(previo.monto) : '')
   const [reproduciendo, setReproduciendo] = useState(false)
 
   const esOtro = opcion === otro
@@ -38,8 +37,9 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
 
   const armarPlan = () => {
     if (!listo || opcion === null) return
-    const montoNumero = Number(monto) > 0 ? Math.round(Number(monto)) : null
-    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto: montoNumero })
+    // Esta pantalla no pide monto: se conserva el que ya tuviera ese mismo sueño.
+    const monto = previo?.opcion === opcion ? previo.monto : null
+    guardarSueno({ opcion, texto: esOtro ? textoOtro.trim() : opcion, monto })
     sonar('avance')
     onArmarPlan()
   }
@@ -150,16 +150,6 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
             onChange={(e) => setTextoOtro(e.target.value)}
           />
         )}
-        <fry-input-currency
-          class="flujo-dos__monto"
-          currency={datosPais().moneda}
-          integer
-          name="monto-hoy"
-          placeholder="¿Cuánto necesitas? (opcional)"
-          accessible-label="Monto aproximado de tu sueño"
-          value={monto}
-          onfryInput={(e: CustomEvent<{ value: string }>) => setMonto(e.detail.value)}
-        />
         <NotaLegal tipo="ganancia" className="flujo__legal" />
       </div>
     </HojaInferior>

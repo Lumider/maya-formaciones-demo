@@ -429,11 +429,6 @@
 .flujo__pregunta h3 + .sueno__chips {
   margin-top: 12px;
 }
-.flujo-dos__monto {
-  display: block;
-  margin-top: 12px;
-}
-
 /* Flujo directo · Pantalla 2: etapas (mismo ritmo que .pasos/.paso) y acompañamiento */
 .plan__etapas {
   display: flex;
