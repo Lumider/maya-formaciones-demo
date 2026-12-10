@@ -242,8 +242,10 @@ export const CONFIG = {
         450: 120,
         200: 55,
         // Beneficios con cifras y avance hacia el siguiente nivel
-        1275: 340,
-        355: 95,
+        // Composición de la ganancia de Directora (suman 485)
+        220: 60,
+        1200: 320,
+        400: 105,
         1910: 510,
         2400: 640,
       },
@@ -370,29 +372,48 @@ export const CONFIG = {
     },
   },
 
+  /** Mínimo de consultoras activas en el Grupo Personal para calificar como Directora. */
+  activasDirectora: 20,
+
   /**
-   * Beneficios del modal "Así una Directora gana" con cifras concretas.
-   * TODO validar con Comercial: proyección del 8%, tope de bonos y criterio del viaje.
+   * Beneficios del modal "Así una Directora gana". Los que llevan monto son la composición
+   * oficial de la ganancia de Directora y suman CONFIG.gananciaDirectora (se comprueba al final).
+   * TODO validar con Comercial: criterio del viaje.
    */
   beneficiosDirectora: [
     {
+      icono: 'monedero',
+      titulo: 'Tu venta personal',
+      monto: 220,
+      detalle: 'Lo que ya ganas con tus pedidos, en Nivel 1 de Ganamás.',
+    },
+    {
       icono: 'bolsa',
-      titulo: '8% de la venta de tu Grupo Personal',
-      detalle: 'Hoy ganas 4% y 2% por tu grupo. Con una venta como la tuya, el 8% serían ~{1275} por campaña.',
+      titulo: 'Tu Grupo Personal',
+      monto: 1200,
+      detalle: 'Hoy ganas 4% y 2%. Como Directora, el 10% de la venta de tu grupo, con al menos {activas} activas.',
       /** Para quienes aún no ganan por grupo (CNS y CEM). */
-      detalleSinGrupo: 'Como Directora ganarías el 8% de la venta de tu grupo: ~{1275} por campaña.',
+      detalleSinGrupo: 'El 10% de la venta de tu grupo, con al menos {activas} activas.',
     },
     {
       icono: 'moneda',
-      titulo: 'Bonos por tus resultados',
-      detalle: 'Hasta {355} por campaña: {75} por cada primer pedido de tu grupo y bono por meta de venta.',
+      titulo: 'Bono de desempeño',
+      monto: 400,
+      detalle: 'Al cumplir la meta de venta de tu grupo y sus primeros pedidos.',
     },
     {
       icono: 'avion',
       titulo: 'Viaje del año: Cumbre Mundial, París 2026',
       detalle: 'Van las Directoras que crecen durante el año. El video de arriba es de la última Cumbre.',
     },
-  ] as { icono: 'bolsa' | 'moneda' | 'avion'; titulo: string; detalle: string; detalleSinGrupo?: string }[],
+  ] as {
+    icono: 'monedero' | 'bolsa' | 'moneda' | 'avion'
+    titulo: string
+    /** Parte de la ganancia de Directora, en soles. */
+    monto?: number
+    detalle: string
+    detalleSinGrupo?: string
+  }[],
 
   /** Selector de flujo al tocar "Ver cómo se gana" (para comparar variantes en entrevistas). */
   selectorFlujo: {
@@ -407,7 +428,7 @@ export const CONFIG = {
   flujoDos: {
     hoy: {
       brechaTitulo: 'Dos niveles más arriba, como Directora:',
-      brechaDetalle: 'Con el 8% de la venta de tu grupo.',
+      brechaDetalle: 'Con el 10% de la venta de tu grupo y al menos {activas} activas.',
       video: 'Mira cómo lo logró una Directora como tú (1 min)',
       pregunta: '¿Qué harías con esa ganancia?',
     },
@@ -874,5 +895,11 @@ if (import.meta.env.DEV) {
     if (sumaEC !== enEC(p.gananciaActual)) {
       console.error(`[config] En EC, el desglose de ${p.sigla} suma ${sumaEC} y su ganancia es ${enEC(p.gananciaActual)}`)
     }
+  }
+  const partes = CONFIG.beneficiosDirectora.flatMap((b) => (b.monto === undefined ? [] : [b.monto]))
+  const total = partes.reduce((suma, monto) => suma + monto, 0)
+  const totalEC = partes.reduce((suma, monto) => suma + enEC(monto), 0)
+  if (total !== CONFIG.gananciaDirectora || totalEC !== enEC(CONFIG.gananciaDirectora)) {
+    console.error(`[config] La composición de Directora suma ${total} (EC ${totalEC}) y la cifra de carrera es ${CONFIG.gananciaDirectora}`)
   }
 }

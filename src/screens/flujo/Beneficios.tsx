@@ -8,9 +8,11 @@ import foto from '../../assets/figma/modal-1/photo-directora.jpg'
 import bolsa from '../../assets/figma/modal-1/moneybag.png'
 import avion from '../../assets/figma/modal-1/airplane.png'
 import moneda from '../../assets/figma/home/ind-ganancia.png'
+import monedero from '../../assets/figma/mi-negocio/coinpurse.png'
 
 // Imagen y encuadre de cada ícono; los textos viven en CONFIG.beneficiosDirectora.
 const ICONOS = {
+  monedero: { imagen: monedero, clase: '' },
   bolsa: { imagen: bolsa, clase: 'paso__icono--bolsa' },
   moneda: { imagen: moneda, clase: '' },
   avion: { imagen: avion, clase: 'paso__icono--avion' },
@@ -27,6 +29,7 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
   // Las que aún no ganan por grupo (Consultora y CEM) ven la versión en condicional.
   const conGrupo = perfil.nivel === 'cemSenior'
   const nivel = CONFIG.niveles.find((n) => n.id === perfil.nivel)
+  const activas = String(CONFIG.activasDirectora)
   // El video arranca solo al abrir el modal y se desmonta (se detiene) al cerrar o avanzar.
   // Sin conexión queda la foto con el botón de reproducir.
   const [reproduciendo, setReproduciendo] = useState(() => navigator.onLine)
@@ -88,8 +91,13 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
               <img src={ICONOS[b.icono].imagen} alt="" />
             </span>
             <span>
-              <b className="paso__titulo">{conMontos(b.titulo)}</b>
-              <span className="paso__detalle">{conMontos(conGrupo || !b.detalleSinGrupo ? b.detalle : b.detalleSinGrupo)}</span>
+              <b className="paso__titulo paso__titulo--con-monto">
+                <span>{b.titulo}</span>
+                {b.monto !== undefined && <span>{dinero(b.monto)}</span>}
+              </b>
+              <span className="paso__detalle">
+                {(conGrupo || !b.detalleSinGrupo ? b.detalle : b.detalleSinGrupo).replace('{activas}', activas)}
+              </span>
             </span>
           </li>
         ))}

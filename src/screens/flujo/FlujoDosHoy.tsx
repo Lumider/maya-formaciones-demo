@@ -98,7 +98,7 @@ export function FlujoDosHoy({ onMasAdelante, onArmarPlan }: Props) {
           <fry-icon name="arrow-right-outline" size="20" />
           <b className="acento">desde {dinero(CONFIG.gananciaDirectora)}*</b>
         </p>
-        <p className="brecha__detalle">{hoy.brechaDetalle}</p>
+        <p className="brecha__detalle">{hoy.brechaDetalle.replace('{activas}', String(CONFIG.activasDirectora))}</p>
         {reproduciendo ? (
           <iframe
             className="brecha__video"
