@@ -113,7 +113,7 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
       )}
 
       <div className="flujo__pregunta">
-        <h3>¿Te gustaría recorrer este camino?</h3>
+        <h3>¿Te gustaría ser Directora?</h3>
         <p className="flujo__apoyo">Decirlo no te compromete a nada. Puedes ir a tu ritmo.</p>
         <NotaLegal tipo="ganancia" className="flujo__legal" />
       </div>
