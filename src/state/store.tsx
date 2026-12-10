@@ -8,9 +8,6 @@ import { reproducir, type Sonido } from '../domain/sonido'
 
 const CLAVE = 'maya-formaciones-demo:v1'
 
-/** Propuestas del Figma para mostrar las bonificaciones en la tarjeta de ganancia. */
-export type VarianteGanancia = 'A' | 'B'
-
 export interface Sesion {
   /** Nombre de la participante: única fuente para saludo, chats y firmas. */
   nombre: string
@@ -19,8 +16,6 @@ export interface Sesion {
   mostrarPanel: boolean
   /** País de la sesión: define la moneda y los montos. */
   pais: Pais
-  /** Propuesta de la tarjeta de ganancia de Mi negocio que se está probando (sesiones antiguas: A). */
-  varianteGanancia?: VarianteGanancia
 }
 
 export interface MensajeEnviado {
@@ -30,9 +25,19 @@ export interface MensajeEnviado {
   recibido?: boolean
 }
 
+/** Plan del simulador que la Emprendedora guardó o compartió: con qué datos lo armó. */
+export interface PlanGuardado {
+  activas: number
+  campanas: number
+  guardado: boolean
+  compartido: boolean
+}
+
 /** Estado propio de cada perfil; cambiar de perfil no borra el de los otros. */
 export interface EstadoPerfil {
   sueno: Sueno | null
+  /** Último plan del simulador que guardó o compartió; al volver, el simulador lo abre directo. */
+  plan: PlanGuardado | null
   /**
    * true = dijo que quiere ser Directora (intención registrada): "Sí, quiero" en el flujo guiado,
    * "Quiero recorrerlo" en el de 2 pantallas o "Quiero ser Directora" en Mi Campaña.
@@ -46,7 +51,7 @@ export interface EstadoPerfil {
   filtroEmprendedoras: Potencial | null
 }
 
-const PERFIL_VACIO: EstadoPerfil = { sueno: null, planAceptado: false, chats: {}, popupBonoVisto: false, filtroFormaciones: 'listas', filtroEmprendedoras: null }
+const PERFIL_VACIO: EstadoPerfil = { sueno: null, plan: null, planAceptado: false, chats: {}, popupBonoVisto: false, filtroFormaciones: 'listas', filtroEmprendedoras: null }
 
 interface Persistido {
   /** Sonidos de Mi carrera activados (se puede silenciar desde la pantalla). */
@@ -76,6 +81,7 @@ type Accion =
   | { tipo: 'flujo'; flujo: Flujo }
   | { tipo: 'guardarSueno'; sueno: Sueno }
   | { tipo: 'aceptarPlan' }
+  | { tipo: 'guardarPlan'; plan: PlanGuardado }
   | { tipo: 'enviarMensaje'; chat: string; mensaje: MensajeEnviado }
   | { tipo: 'popupBono'; abierto: boolean }
   | { tipo: 'filtroFormaciones'; filtro: FiltroFormaciones }
@@ -104,6 +110,8 @@ function reductor(estado: Estado, accion: Accion): Estado {
       return editarPerfil(estado, (p) => ({ ...p, sueno: accion.sueno }))
     case 'aceptarPlan':
       return editarPerfil(estado, (p) => ({ ...p, planAceptado: true }))
+    case 'guardarPlan':
+      return editarPerfil(estado, (p) => ({ ...p, plan: accion.plan }))
     case 'enviarMensaje':
       return editarPerfil(estado, (p) => ({
         ...p,
@@ -179,6 +187,8 @@ interface Demo {
   guardarSueno(sueno: Sueno): void
   /** Registra la intención del flujo de 2 pantallas ("Quiero recorrerlo"). */
   aceptarPlan(): void
+  /** Recuerda el plan del simulador (guardado o compartido) para abrirlo directo la próxima vez. */
+  guardarPlan(plan: PlanGuardado): void
   enviarMensaje(chat: string, mensaje: MensajeEnviado): void
   abrirPopupBono(): void
   cerrarPopupBono(): void
@@ -221,6 +231,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const cerrarFlujo = useCallback(() => despachar({ tipo: 'flujo', flujo: null }), [])
   const guardarSueno = useCallback((sueno: Sueno) => despachar({ tipo: 'guardarSueno', sueno }), [])
   const aceptarPlan = useCallback(() => despachar({ tipo: 'aceptarPlan' }), [])
+  const guardarPlan = useCallback((plan: PlanGuardado) => despachar({ tipo: 'guardarPlan', plan }), [])
   const enviarMensaje = useCallback(
     (chat: string, mensaje: MensajeEnviado) => despachar({ tipo: 'enviarMensaje', chat, mensaje }),
     [],
@@ -261,6 +272,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       cerrarFlujo,
       guardarSueno,
       aceptarPlan,
+      guardarPlan,
       enviarMensaje,
       abrirPopupBono,
       cerrarPopupBono,
@@ -273,7 +285,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       registrarHoja,
       avisar,
     }),
-    [estado, iniciar, reiniciar, cambiarPerfil, abrirFlujo, cerrarFlujo, guardarSueno, aceptarPlan, enviarMensaje, abrirPopupBono, cerrarPopupBono, elegirFiltroFormaciones, elegirFiltroEmprendedoras, dejarBorrador, sonidoActivo, activarSonido, sonar, registrarHoja, avisar],
+    [estado, iniciar, reiniciar, cambiarPerfil, abrirFlujo, cerrarFlujo, guardarSueno, aceptarPlan, guardarPlan, enviarMensaje, abrirPopupBono, cerrarPopupBono, elegirFiltroFormaciones, elegirFiltroEmprendedoras, dejarBorrador, sonidoActivo, activarSonido, sonar, registrarHoja, avisar],
   )
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>

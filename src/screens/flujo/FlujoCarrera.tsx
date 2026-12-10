@@ -22,10 +22,12 @@ export function FlujoCarrera() {
 
   const irAMiCampana = () => {
     cerrarFlujo()
-    if (!flujo.editando) navegar(RUTAS.miNegocio)
+    if (!flujo.editando) navegar(RUTAS.miCampana)
   }
 
   switch (flujo.paso) {
+    // El selector ya no se abre desde las pantallas: la demo va siempre por el flujo paso a paso.
+    // Se conserva por si en entrevistas se quiere comparar con "Mi plan directo" (abrirFlujo('selector')).
     case 'selector':
       return (
         <SelectorFlujo

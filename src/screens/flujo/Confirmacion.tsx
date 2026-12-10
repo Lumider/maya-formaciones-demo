@@ -7,17 +7,17 @@ import trofeo from '../../assets/figma/mi-carrera-sin/award.png'
 
 interface Props {
   onSalir: () => void
-  /** Abre el simulador precargado: el "cómo" del plan. */
+  /** Abre la proyección precargada: el "cómo" del plan. */
   onSimular: () => void
 }
 
 /**
  * Modal 3 · Confirmación. Devuelve las palabras de la Emprendedora (sueño, meta, campaña),
- * tiende el puente desde SU ganancia actual y convierte el "cómo" en acción: simular su plan.
- * Tocar "Simular mi plan" es la señal de intención que captura esta vista.
+ * tiende el puente desde SU ganancia actual y convierte el "cómo" en acción: proyectar su plan.
+ * Tocar "Proyectar mi plan" es la señal de intención que captura esta vista.
  */
 export function Confirmacion({ onSalir, onSimular }: Props) {
-  const { sesion, perfil, mio, directoraMadre } = useDemo()
+  const { sesion, perfil, mio } = useDemo()
   const sueno = mio.sueno
   if (!sueno) return null
 
@@ -29,7 +29,7 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
       pie={
         <>
           <fry-button hierarchy="secondary" full-width text="Más adelante" onfryClick={onSalir} />
-          <fry-button hierarchy="primary" full-width text="Simular mi plan" onfryClick={onSimular} />
+          <fry-button hierarchy="primary" full-width text="Proyectar mi plan" onfryClick={onSimular} />
         </>
       }
     >
@@ -38,9 +38,6 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
         <div className="sueno-card__texto">
           <span className="sueno-card__etiqueta">Tu sueño</span>
           <b>{sueno.texto}</b>
-          <span>
-            Registrado en C{CONFIG.campana.actual}
-          </span>
         </div>
       </section>
 
@@ -59,12 +56,7 @@ export function Confirmacion({ onSalir, onSimular }: Props) {
         <p>Arma tu plan y ve qué venta de grupo y cuántas activas necesitas, campaña a campaña, para tu meta.</p>
       </div>
 
-      <div className="confirmacion__aviso">
-        <fry-icon name="info-outline" />
-        Tu Directora {directoraMadre} ya puede ver tu sueño para acompañarte.
-      </div>
-
-      <p className="confirmacion__micro">Simular no te compromete a nada. Puedes ajustarlo cuando quieras.</p>
+      <p className="confirmacion__micro">Proyectar no te compromete a nada. Puedes ajustarlo cuando quieras.</p>
       <NotaLegal tipo="ganancia" className="confirmacion__legal" />
     </HojaInferior>
   )

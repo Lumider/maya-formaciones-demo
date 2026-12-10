@@ -14,7 +14,7 @@ interface Props {
 
 /** Modal 2 · Sueño. */
 export function SuenoForm({ editando, onCerrar, onAtras, onGuardado }: Props) {
-  const { mio, guardarSueno, sonar } = useDemo()
+  const { mio, directoraMadre, guardarSueno, sonar } = useDemo()
   const { opciones, otro, maxCaracteresOtro } = CONFIG.suenos
   const previo = editando ? mio.sueno : null
 
@@ -92,6 +92,11 @@ export function SuenoForm({ editando, onCerrar, onAtras, onGuardado }: Props) {
             onChange={(e) => setTextoOtro(e.target.value)}
           />
         )}
+      </div>
+
+      <div className="confirmacion__aviso">
+        <fry-icon name="info-outline" />
+        Tu Directora {directoraMadre} podrá ver tu sueño para acompañarte.
       </div>
     </HojaInferior>
   )

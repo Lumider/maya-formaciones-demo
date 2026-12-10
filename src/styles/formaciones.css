@@ -212,23 +212,22 @@
   color: var(--c-texto);
 }
 
-/* Popup · Bono de formación */
+/* Popup · Bono de formación (Figma 2101:16202 · Modal-Business "Mi Carrera") */
 .bono__cabecera {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
   padding: 16px 56px 16px 16px;
-  border-radius: 16px;
-  background: #fde4da;
+  background: #ecf4ff;
   font-size: 16px;
   line-height: 24px;
 }
 .bono__etiqueta {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--c-naranja);
-  color: #fff;
+  background: #005dae;
+  color: #ecf4ff;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -238,19 +237,46 @@
   line-height: 43px;
   font-weight: 600;
 }
+.bono__nota {
+  font-size: 14px;
+  line-height: 20px;
+  color: #575b66;
+}
 .bono {
-  padding: 24px 24px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 24px 20px;
+}
+.bono__titulo {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.bono__texto {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
 }
 .ascenso {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 24px;
   padding: 12px;
-  border: 1px solid var(--c-borde);
   border-radius: 12px;
+  background: #f5f3ef;
+}
+.ascenso__filas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .ascenso .fila-estado {
+  gap: 4px;
+}
+.ascenso__gana {
+  font-size: 14px;
+  line-height: 20px;
   color: #575b66;
 }
 .ascenso__paso {
@@ -262,7 +288,7 @@
 .ascenso__nivel {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--c-borde);
+  background: #e3e0d5;
   color: #2c2f39;
   font-size: 12px;
   line-height: 16px;
@@ -272,44 +298,6 @@
 .ascenso__nivel--destino {
   background: var(--c-texto);
   color: #fff;
-}
-.bono__subtitulo {
-  margin-top: 24px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-}
-.bono__ayuda {
-  margin-top: 4px;
-  color: #575b66;
-}
-.bono__candidatas {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
-}
-.bono__candidata {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  color: #33353d;
-}
-.bono__candidata-fila {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.bono__candidata-fila b {
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--c-texto);
-}
-.bono__legal {
-  margin-top: 20px;
 }
 
 /* Celulares angostos: las pestañas se compactan y, si hace falta, parten el texto en dos líneas */

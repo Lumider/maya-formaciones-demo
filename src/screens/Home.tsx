@@ -26,9 +26,16 @@ const ACCESOS = [
   { etiqueta: "Mis cursos", icono: cursos },
 ];
 
+/** Home de Directoras (Figma 2117:16183): "Mi Carrera" ocupa el lugar de "Elige crecer". */
+const ACCESOS_DIRECTORA = ACCESOS.map((a) =>
+  a.etiqueta === "Elige crecer" ? { ...a, etiqueta: "Mi Carrera" } : a,
+);
+
 export function Home() {
   const { sesion, perfil, mio, abrirFlujo, abrirPopupBono } = useDemo();
   const { campana } = perfil;
+  const esDirectora = perfil.grupo === "directora";
+  const accesos = esDirectora ? ACCESOS_DIRECTORA : ACCESOS;
 
   const indicadores = [
     {
@@ -93,7 +100,7 @@ export function Home() {
       </section>
 
       <ul className="accesos">
-        {ACCESOS.map((a) => (
+        {accesos.map((a) => (
           <li className="acceso" key={a.etiqueta}>
             <img
               src={a.icono}
@@ -106,19 +113,19 @@ export function Home() {
       </ul>
 
       <section className="campana">
-        <h2 className="campana__titulo">Mi Campaña</h2>
+        <h2 className="campana__titulo">{esDirectora ? "Mis indicadores" : "Mi Campaña"}</h2>
         <ul className="campana__tarjetas">
           {indicadores.map((i) => (
             <li key={i.etiqueta}>
-              {/* "Ganancia estimada" lleva a Mi negocio, como en el Figma; las demás no tienen acción en la demo */}
+              {/* "Ganancia estimada" lleva a Mi campaña, como en el Figma; las demás no tienen acción en la demo */}
               <button
                 className="indicador"
                 onClick={
-                  i.destacado ? () => navegar(RUTAS.miNegocio) : undefined
+                  i.destacado ? () => navegar(RUTAS.miCampana) : undefined
                 }
                 aria-label={
                   i.destacado
-                    ? `${i.etiqueta}: ${i.valor}. Ver Mi negocio`
+                    ? `${i.etiqueta}: ${i.valor}. Ver Mi campaña`
                     : undefined
                 }
               >
@@ -146,7 +153,7 @@ export function Home() {
             {conBannerCarrera && (
               <button
                 className="anuncio"
-                onClick={() => abrirFlujo("selector")}
+                onClick={() => abrirFlujo("beneficios")}
               >
                 <span className="anuncio__texto">
                   <span className="anuncio__etiqueta">Carrera Yanbal</span>

@@ -28,3 +28,6 @@ dist-ssr
 
 # Base de conocimiento interna: no se publica
 contexto/
+
+# Fuentes internas de Comercial (correo y láminas): no se publican en el repo público
+docs/fuentes/

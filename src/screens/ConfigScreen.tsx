@@ -2,12 +2,7 @@ import { useState } from 'react'
 import { CONFIG, SIGLAS, type Pais, type Sigla } from '../config/demo.config'
 import { normalizarNombre } from '../domain/format'
 import { navegar, RUTAS } from '../state/router'
-import { useDemo, type VarianteGanancia } from '../state/store'
-
-const VARIANTES_GANANCIA: { valor: VarianteGanancia; etiqueta: string; detalle: string }[] = [
-  { valor: 'A', etiqueta: 'Propuesta A', detalle: 'Bonificaciones en un recuadro aparte.' },
-  { valor: 'B', etiqueta: 'Propuesta B', detalle: 'Bonificaciones tras el separador "Además ganas".' },
-]
+import { useDemo } from '../state/store'
 
 /** Pantalla inicial: quien conduce la entrevista configura la sesión antes de entregar el celular. */
 export function ConfigScreen() {
@@ -16,7 +11,6 @@ export function ConfigScreen() {
   const [estatus, setEstatus] = useState<Sigla | null>(sesion ? sigla : null)
   const [pais, setPais] = useState<Pais>(sesion?.pais ?? CONFIG.paisPorDefecto)
   const [directora, setDirectora] = useState(sesion?.directora ?? '')
-  const [varianteGanancia, setVarianteGanancia] = useState<VarianteGanancia>(sesion?.varianteGanancia ?? 'A')
   const [mostrarPanel, setMostrarPanel] = useState(sesion?.mostrarPanel ?? false)
 
   const esEmprendedora = estatus ? CONFIG.perfiles[estatus].grupo === 'emprendedora' : false
@@ -30,7 +24,6 @@ export function ConfigScreen() {
         directora: esEmprendedora ? normalizarNombre(directora) : '',
         mostrarPanel,
         pais,
-        varianteGanancia,
       },
       estatus,
     )
@@ -108,27 +101,6 @@ export function ConfigScreen() {
           />
         </label>
       )}
-
-      <div className="campo">
-        <span className="campo__etiqueta">Tarjeta de ganancia (Mi negocio)</span>
-        <div className="config__estatus" role="radiogroup" aria-label="Propuesta de la tarjeta de ganancia">
-          {VARIANTES_GANANCIA.map((v) => (
-            <fry-chip
-              key={v.valor}
-              type="choice"
-              size="medium"
-              name="variante-ganancia"
-              label={v.etiqueta}
-              value={v.valor}
-              checked={varianteGanancia === v.valor}
-              onfryChange={() => setVarianteGanancia(v.valor)}
-            />
-          ))}
-        </div>
-        <p className="t-sutil config__descripcion">
-          {VARIANTES_GANANCIA.find((v) => v.valor === varianteGanancia)?.detalle}
-        </p>
-      </div>
 
       <div className="config__panel">
         <fry-switch

@@ -1,5 +1,5 @@
 import { CONFIG, type EtapaPlanConfig, type FuenteGanancia, type Nivel, type NivelId, type Sigla } from '../config/demo.config'
-import { montoDesdeDolares, montoLocal } from './format'
+import { montoLocal } from './format'
 
 /** Campaña absoluta (C1 del año actual = 1) → "C4" este año, "C4 (2027)" si cruza de año. */
 export function etiquetaCampana(absoluta: number): string {
@@ -33,6 +33,8 @@ export interface ProximaCampana {
   repiten: number
   reactivar: number
   nuevas: number
+  /** Lo que gana en esa campaña, ya en la moneda del país. */
+  ganancia: number
 }
 
 export interface Plan {
@@ -90,12 +92,13 @@ function repartir(largos: number[], n: number): number[] {
  * Arma el plan hasta Directora a partir del estatus y de las activas de hoy.
  * La lámina son 9 campañas; quien ya es Consultora Emprendedora Senior entra en la segunda
  * etapa y quien ya tiene las activas de las primeras campañas, se las salta.
- * Con `campanasElegidas` el plan se estira o se comprime a ese largo: las metas de activas y
- * las ganancias por campaña se leen de la lámina interpolando, y los premios de una vez por
- * etapa (Elige Crecer, bono) se cobran al cierre de la etapa.
+ * Con `campanasElegidas` el plan se estira o se comprime a ese largo: las metas de activas se
+ * leen de la lámina interpolando. La ganancia de cada campaña sale de las reglas del config
+ * (venta personal, Incorpora y Gana por cada nueva, porcentaje del grupo) y Elige Crecer se
+ * cobra una vez por etapa, al cierre.
  */
 export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | null, campanasElegidas: number | null = null): Plan {
-  const { etapas: config, fuentes, fuentesUnicas, retencion, primerosPedidos } = CONFIG.simulador.plan
+  const { etapas: config, fuentes, reglas, retencion, primerosPedidos } = CONFIG.simulador.plan
   const inicio = CONFIG.campana.actual
   const primera = Math.max(0, config.findIndex((e) => e.desde.includes(sigla)))
   const recorrido = config.slice(primera)
@@ -124,12 +127,21 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     const serie = serieActivas(e, base)
     // Posición en la lámina de cada campaña del plan; con el largo de la lámina, las celdas tal cual.
     const posicion = (j: number) => (campanas === 1 ? total - 1 : saltadas + (j * (largo - 1)) / (campanas - 1))
-    const celda = (fuente: FuenteGanancia, j: number) =>
-      fuentesUnicas.includes(fuente)
-        ? j === campanas - 1
-          ? e.ganancias[fuente].slice(saltadas).reduce((a, x) => a + x, 0)
-          : 0
-        : leer(e.ganancias[fuente], posicion(j))
+    // Durante la etapa gana con el porcentaje del nivel que ya tiene (el que alcanzó la etapa anterior).
+    const nivelTenido: NivelId = primera + n === 0 ? 'cem' : config[primera + n - 1].llega
+    const porcentaje = reglas.porcentajeGrupo[nivelTenido]
+    const celda = (fuente: FuenteGanancia, c: ProximaCampana, j: number): number => {
+      switch (fuente) {
+        case 'ventaPersonal':
+          return reglas.ventaPersonal
+        case 'incorporaYGana':
+          return reglas.incorporaYGanaPorNueva * c.nuevas
+        case 'red':
+          return Math.round((porcentaje * c.meta * reglas.ventaPorActiva) / 5) * 5
+        case 'eligeCrecer':
+          return j === campanas - 1 ? reglas.eligeCrecer : 0
+      }
+    }
 
     const porCampana: ProximaCampana[] = []
     for (let j = 0; j < campanas; j++) {
@@ -146,20 +158,22 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         repiten,
         reactivar: metaCampana - repiten - nuevas,
         nuevas,
+        ganancia: 0,
       })
       previas = metaCampana
     }
-    const porFuente = idsFuente.map((fuente) => ({ fuente, celdas: Array.from({ length: campanas }, (_, j) => celda(fuente, j)) }))
+    const porFuente = idsFuente.map((fuente) => ({ fuente, celdas: porCampana.map((c, j) => celda(fuente, c, j)) }))
     const desglose = porFuente
       .map(({ fuente, celdas }) => ({
         fuente,
         etiqueta: fuentes[fuente],
-        monto: montoDesdeDolares(celdas.reduce((a, x) => a + x, 0)),
+        monto: montoLocal(celdas.reduce((a, x) => a + x, 0)),
       }))
       .filter((d) => d.monto > 0)
     for (let j = 0; j < campanas; j++) {
-      const deLaCampana = porFuente.reduce((a, f) => a + f.celdas[j], 0)
-      acumulado += montoDesdeDolares(deLaCampana)
+      const deLaCampana = montoLocal(porFuente.reduce((a, f) => a + f.celdas[j], 0))
+      porCampana[j].ganancia = deLaCampana
+      acumulado += deLaCampana
       if (campanaMeta === null && meta !== null && acumulado >= meta) campanaMeta = cursor + j
     }
     const indiceNivel = CONFIG.niveles.findIndex((x) => x.id === e.llega)
@@ -185,6 +199,15 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
 
   const proxima = etapas[0].porCampana[0]
   return { inicio, llegada: cursor, campanas: cursor - inicio, campanasBase, etapas, proxima, campanaMeta }
+}
+
+/**
+ * Opciones de largo del plan que se ofrecen en el simulador, alrededor del de la metodología
+ * (`campanasBase`, la del medio, que es la recomendada): más corto exige más, más largo relaja.
+ */
+export function opcionesCampanas(base: number): number[] {
+  const paso = base >= 8 ? 3 : 2
+  return [Math.max(2, base - paso), base, base + paso]
 }
 
 /** Estatus desde el que parte el plan de una candidata o emprendedora, según su nivel. */

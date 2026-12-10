@@ -4,6 +4,7 @@ import { NotaLegal } from '../../components/NotaLegal'
 import { CONFIG } from '../../config/demo.config'
 import { conMontos, dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
+import { CaminoHorizontal } from '../carrera/CaminoHorizontal'
 import foto from '../../assets/figma/modal-1/photo-directora.jpg'
 import bolsa from '../../assets/figma/modal-1/moneybag.png'
 import avion from '../../assets/figma/modal-1/airplane.png'
@@ -65,16 +66,6 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
               </button>
             )}
           </div>
-
-          <div className="flujo__cabecera">
-            <h2 className="flujo__titulo">
-              Así una Directora gana desde <span className="acento">{dinero(CONFIG.gananciaDirectora)} por campaña*</span>
-            </h2>
-            <p className="flujo__apoyo">
-              Hoy ganas {dinero(perfil.gananciaActual ?? 0)}{nivel ? ` como ${nivel.nombre}` : ''}. Como Directora, así
-              se compondría tu ganancia:
-            </p>
-          </div>
         </>
       }
       pie={
@@ -84,6 +75,16 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
         </>
       }
     >
+      <div className="flujo__cabecera">
+        <h2 className="flujo__titulo">
+          Así una Directora gana desde <span className="acento">{dinero(CONFIG.gananciaDirectora)} por campaña*</span>
+        </h2>
+        <p className="flujo__apoyo">
+          Hoy ganas {dinero(perfil.gananciaActual ?? 0)}{nivel ? ` como ${nivel.nombre}` : ''}. Como Directora, así
+          se compondría tu ganancia:
+        </p>
+      </div>
+
       <ul className="pasos pasos--borde">
         {CONFIG.beneficiosDirectora.map((b) => (
           <li className="paso" key={b.titulo}>
@@ -106,10 +107,8 @@ export function Beneficios({ onMasAdelante, onQuiero }: Props) {
       {perfil.avance && (
         <div className="avance">
           <b>Tu avance hacia Directora</b>
+          <CaminoHorizontal />
           <p>{conMontos(perfil.avance.texto)}</p>
-          <span className="avance__barra">
-            <i style={{ width: `${perfil.avance.progreso}%` }} />
-          </span>
         </div>
       )}
 

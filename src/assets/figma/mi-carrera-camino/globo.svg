@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="242" height="103.241" viewBox="0 0 242 103.241" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Union">
+<use xlink:href="#stroke0_0_1187" fill="#DC582A"/>
+<mask id="stroke1_0_1187" fill="white">
+<use xlink:href="#stroke0_0_1187"/>
+</mask>
+<path d="M118.749 0.648437C119.821 -0.20102 121.332 -0.217387 122.423 0.608398L130.285 6.56152H226C234.837 6.56152 242 13.725 242 22.5615V87.2412C242 96.0778 234.837 103.241 226 103.241H16C7.16344 103.241 0 96.0778 0 87.2412V22.5615C0 13.725 7.16344 6.56152 16 6.56152H111.285L118.749 0.648437Z" stroke-width="4" stroke="url(#paint0_linear_0_1187)" mask="url(#stroke1_0_1187)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_1187" x1="121" y1="-2.65934e-09" x2="121" y2="103.241" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E8734B"/>
+<stop offset="1" stop-color="#EC9172"/>
+</linearGradient>
+<path id="stroke0_0_1187" d="M118.749 0.648437C119.821 -0.20102 121.332 -0.217387 122.423 0.608398L130.285 6.56152H226C234.837 6.56152 242 13.725 242 22.5615V87.2412C242 96.0778 234.837 103.241 226 103.241H16C7.16344 103.241 0 96.0778 0 87.2412V22.5615C0 13.725 7.16344 6.56152 16 6.56152H111.285L118.749 0.648437Z"/>
+</defs>
+</svg>

@@ -1,33 +1,28 @@
+import { FilaEstado } from '../../components/FilaEstado'
 import { HojaInferior } from '../../components/HojaInferior'
-import { NotaLegal } from '../../components/NotaLegal'
-import { EtiquetaPotencial } from '../../components/EtiquetaPotencial'
 import { CONFIG } from '../../config/demo.config'
-import { mejoresCandidatas, type CandidataEvaluada } from '../../domain/formaciones'
-import { dinero } from '../../domain/format'
+import { type CandidataEvaluada } from '../../domain/formaciones'
+import { conMontos, dinero } from '../../domain/format'
 import { useDemo } from '../../state/store'
 
 interface Props {
   candidatas: CandidataEvaluada[]
   onCerrar: () => void
   onVerListas: () => void
-  onInvitar: () => void
-  onElegir: (candidata: CandidataEvaluada) => void
 }
 
-/** Popup · Bono de formación: bono, bloque de ascenso y mejores candidatas. */
-export function PopupBono({ candidatas, onCerrar, onVerListas, onInvitar, onElegir }: Props) {
+/** Popup · Bono de formación (Figma 2101:16202): el bono, "Mi Carrera" y a qué ascenso lleva formar. */
+export function PopupBono({ candidatas, onCerrar, onVerListas }: Props) {
   const { sigla } = useDemo()
   const ascenso = CONFIG.ascensos[sigla]
-  const mejores = mejoresCandidatas(candidatas)
-  const medias = candidatas.filter((c) => c.potencial === 'medio')
-  const hayListas = mejores.length > 0
-  const lista = hayListas ? mejores : medias
+  const listas = candidatas.filter((c) => c.potencial === 'alto').length
 
-  const titulo = !hayListas
-    ? 'Aún no tienes candidatas listas'
-    : mejores.length === 1
-      ? 'Tu mejor candidata'
-      : 'Tus mejores candidatas'
+  const tienes =
+    listas === 0
+      ? 'Aún no tienes Emprendedoras listas para formarse'
+      : listas === 1
+        ? 'Tienes 1 Emprendedora lista para formarse'
+        : `Tienes ${listas} Emprendedoras listas para formarse`
 
   return (
     <HojaInferior
@@ -40,71 +35,35 @@ export function PopupBono({ candidatas, onCerrar, onVerListas, onInvitar, onEleg
           <span className="bono__etiqueta">Bono de formación</span>
           <p>Forma a una nueva Directora y gana</p>
           <p className="bono__monto">+{dinero(CONFIG.bonoFormacion)}*</p>
+          <p className="bono__nota">{conMontos(CONFIG.bonoFormacionNota)}</p>
         </div>
-      }
-      pie={
-        <>
-          <fry-button hierarchy="secondary" full-width text="Ahora no" onfryClick={onCerrar} />
-          {hayListas ? (
-            <fry-button
-              hierarchy="primary"
-              full-width
-              text={mejores.length === 1 ? 'Ver mi candidata' : 'Ver mis candidatas'}
-              onfryClick={onVerListas}
-            />
-          ) : (
-            <fry-button hierarchy="primary" full-width text="Invitarlas a registrar su sueño" onfryClick={onInvitar} />
-          )}
-        </>
       }
     >
       <div className="bono">
+        <div>
+          <h2 className="bono__titulo">Mi Carrera</h2>
+          <p className="bono__texto">
+            Si formas, tú también creces. {tienes}
+            {ascenso ? ` y ${ascenso.aUnPaso}.` : '.'}
+          </p>
+        </div>
+
         {ascenso && (
-          <>
-            <h2 className="flujo__titulo">{ascenso.titulo}</h2>
-            <div className="ascenso">
-              <p className="ascenso__paso">
-                <span className="ascenso__nivel">{ascenso.desde}</span>
-                <fry-icon name="arrow-right-outline" size="16" />
-                <span className="ascenso__nivel ascenso__nivel--destino">{ascenso.hacia}</span>
-              </p>
-              <ul className="candidata__filas">
-                {ascenso.beneficios.map((b) => (
-                  <li className="fila-estado fila-estado--ok" key={b}>
-                    <fry-icon name="check-circle-filled" size="16" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
+          <div className="ascenso">
+            <p className="ascenso__paso">
+              <span className="ascenso__nivel">{ascenso.desde}</span>
+              <fry-icon name="arrow-right-outline" size="16" />
+              <span className="ascenso__nivel ascenso__nivel--destino">{ascenso.hacia}</span>
+            </p>
+            <ul className="ascenso__filas">
+              <FilaEstado ok>Hoy eres: {ascenso.desde}</FilaEstado>
+              <FilaEstado ok={false}>Te falta: {ascenso.falta}</FilaEstado>
+            </ul>
+            <p className="ascenso__gana">{ascenso.alFormar}</p>
+          </div>
         )}
 
-        <h3 className="bono__subtitulo">{titulo}</h3>
-        {!hayListas && (
-          <p className="bono__ayuda">
-            {medias.length === 1
-              ? '1 ya cumple los números. Solo falta que registre su intención y su sueño.'
-              : `${medias.length} ya cumplen los números. Solo falta que registren su intención y su sueño.`}
-          </p>
-        )}
-        <ul className="bono__candidatas">
-          {lista.map((c) => (
-            <li key={c.id}>
-              <button className="bono__candidata" onClick={() => onElegir(c)}>
-                <span className="bono__candidata-fila">
-                  <b>{c.nombre}</b>
-                  <EtiquetaPotencial potencial={c.potencial} />
-                </span>
-                <span>
-                  {c.nombreNivel}
-                  {c.suenoRegistrado !== null && ` · Sueño: ${c.suenoRegistrado}`}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <NotaLegal tipo="bono" className="bono__legal" />
+        <fry-button hierarchy="secondary" full-width text="Ver mis potenciales formaciones" onfryClick={onVerListas} />
       </div>
     </HojaInferior>
   )

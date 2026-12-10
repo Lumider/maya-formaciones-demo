@@ -14,7 +14,7 @@ import { Home } from './screens/Home'
 import { Emprendedoras } from './screens/lider/Emprendedoras'
 import { HomeLider } from './screens/lider/HomeLider'
 import { MiCarrera } from './screens/MiCarrera'
-import { MiNegocio } from './screens/MiNegocio'
+import { MiCampana } from './screens/MiCampana'
 import { ChatPrograma } from './screens/ChatPrograma'
 import { Placeholder } from './screens/Placeholder'
 import { Programas } from './screens/Programas'
@@ -86,8 +86,8 @@ function Pantalla({ ruta }: { ruta: string }) {
     return ruta === RUTAS.emprendedoras ? <Emprendedoras /> : <HomeLider />
   }
   switch (ruta) {
-    case RUTAS.miNegocio:
-      return <MiNegocio />
+    case RUTAS.miCampana:
+      return <MiCampana />
     case RUTAS.misGrupos:
       return <Placeholder titulo="Mis Grupos" />
     case RUTAS.programas:

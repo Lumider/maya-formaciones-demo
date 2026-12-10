@@ -40,8 +40,8 @@ const miNegocio = (hijos: string[]): Entrada => ({
   icono: estrella,
   iconoAbierto: estrellaLlena,
   destino: 'nada',
-  // "Mi Campaña" lleva a la pantalla Mi Negocio de la demo; el resto queda fuera de alcance.
-  hijos: hijos.map((etiqueta) => ({ etiqueta, destino: etiqueta === 'Mi Campaña' ? { ruta: RUTAS.miNegocio } : 'aviso' })),
+  // "Mi Campaña" lleva a la pantalla Mi campaña de la demo; el resto queda fuera de alcance.
+  hijos: hijos.map((etiqueta) => ({ etiqueta, destino: etiqueta === 'Mi Campaña' ? { ruta: RUTAS.miCampana } : 'aviso' })),
 })
 const misDirectoras = (emprendedoras: Destino): Entrada => ({
   etiqueta: 'Mis Directoras',

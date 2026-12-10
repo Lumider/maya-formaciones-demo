@@ -86,7 +86,7 @@ export function CardCandidata({ candidata, destacada, enviado, onContactar }: Pr
 
       <div className="candidata__pie">
         <button className="enlace enlace--chico" onClick={() => navegar(RUTAS.simuladorFormacion + candidata.id)}>
-          Simular formación
+          Proyectar formación
           <fry-icon name="arrow-right-outline" size="16" />
         </button>
       </div>

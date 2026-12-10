@@ -18,10 +18,10 @@ export function ChatDirectora() {
       subtitulo="Tu Directora"
       mensaje={mensaje}
       respuesta={respuestaDeDirectora({ nombre: sesion?.nombre ?? '', perfil, sueno: mio.sueno })}
-      etiquetaVolver="Volver a Mi carrera"
+      etiquetaVolver="Volver a Mi campaña"
       onVolver={() => {
         dejarBorrador(null)
-        navegar(RUTAS.miCarrera)
+        navegar(RUTAS.miCampana)
       }}
       alEnviar={() => sonar('enviar')}
     />

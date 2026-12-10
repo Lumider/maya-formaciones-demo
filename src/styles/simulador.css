@@ -1,183 +1,622 @@
-/* Simulador de carrera: una pregunta por pantalla, opciones grandes */
+/* Simulador de carrera (Emprendedoras) y de formación (Directoras): mismo diseño, dos pantallas */
 .simulador {
   display: flex;
   flex-direction: column;
+  gap: 24px;
   min-height: 100%;
-  padding: 16px 24px 24px;
+  padding: 24px 24px 40px;
 }
 .simulador__barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
-  color: var(--c-texto-sutil);
 }
-.simulador__etiqueta {
-  align-self: flex-start;
-  margin-bottom: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--c-naranja);
-  color: #fff;
+.simulador__pie {
+  margin-top: 8px;
+}
+
+/* Preguntas del simulador en dos pasos: activas de hoy y en cuántas campañas quiere llegar */
+.sim-pasos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: -8px;
+}
+.sim-pasos__barra {
+  height: 4px;
+  border-radius: 2px;
+  background: #e5e6e9;
+}
+.sim-pasos__barra--hecha {
+  background: #c94e22;
+}
+.sim-pasos__texto {
+  grid-column: 1 / -1;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
+  color: #6e727c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.simulador__pregunta {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-}
-.simulador__ayuda {
-  margin-top: 8px;
-  font-size: 16px;
-  line-height: 24px;
-  color: #575b66;
-}
-.simulador__opciones {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 24px;
-}
-.opcion {
+.contador {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 80px;
-  padding: 12px 16px;
-  border: 2px solid var(--c-borde);
+  padding: 16px;
+  border: 1px solid #a1a5ae;
   border-radius: 16px;
   background: #fff;
-  text-align: left;
 }
-.opcion__grande {
+.contador__boton {
   flex: none;
-  min-width: 64px;
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: 600;
-  text-align: center;
-}
-.opcion__texto {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  font-size: 16px;
-  line-height: 24px;
-  color: #575b66;
-}
-.opcion__texto b {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #1c1f28;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 24px;
+  line-height: 1;
   color: var(--c-texto);
 }
-.opcion__marca {
+.contador__boton:disabled {
+  border-color: #c9cbd0;
+  color: #c9cbd0;
+}
+.contador__centro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.contador__numero {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--c-texto);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.contador__numero::-webkit-outer-spin-button,
+.contador__numero::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.contador__numero:focus {
+  outline: 0;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--c-texto);
+}
+.sim-paso__resumen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f1ea;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  color: var(--c-texto);
+}
+.sim-paso__resumen fry-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--c-borde-fuerte);
-  border-radius: 50%;
+  color: #008059;
 }
-.opcion--elegida {
-  border-color: var(--c-naranja);
-  background: #fde4da;
+.sim-paso__resumen span {
+  flex: 1;
 }
-.opcion--elegida .opcion__grande {
-  color: var(--c-naranja);
+.sim-paso__resumen u {
+  font-weight: 600;
 }
-.opcion--elegida .opcion__marca {
-  border: 7px solid var(--c-naranja);
+.sim-paso {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sim-paso__pregunta {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.sim-paso__ayuda {
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.sim-paso__contador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.sim-paso__numero {
+  width: 160px;
+  height: 48px;
+  border: 1px solid #6e737d;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  text-align: center;
+  color: var(--c-texto);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.sim-paso__numero::-webkit-outer-spin-button,
+.sim-paso__numero::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.sim-paso__numero:focus {
+  outline: 2px solid var(--c-texto);
+  outline-offset: -1px;
+}
+.sim-paso__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.opcion {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #a1a5ae;
+  border-radius: 16px;
   background: #fff;
 }
-.simulador__pie {
-  margin-top: auto;
-  padding-top: 32px;
+.opcion--elegida {
+  border-color: #1c1f28;
 }
-
-/* Plan: línea de tiempo vertical con el mismo lenguaje del camino de carrera */
-.plan {
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
+.opcion__fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
 }
-.plan__paso {
-  position: relative;
+.opcion__fila b {
+  font-weight: 600;
+}
+.opcion__radio {
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #1c1f28;
+  border-radius: 50%;
+  background: #fff;
+  transition: border-width 0.12s;
+}
+.opcion--elegida .opcion__radio {
+  border-width: 7px;
+}
+.opcion__tag {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #c94e22;
+  color: #fff;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.opcion__otro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.sim-paso__alerta {
   display: flex;
   gap: 12px;
-  padding-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px solid #c9a24a;
+  border-radius: 12px;
   font-size: 14px;
   line-height: 20px;
   color: #575b66;
 }
-.plan__paso::before {
-  content: '';
-  position: absolute;
-  left: 18px;
-  top: 40px;
-  bottom: 0;
-  width: 4px;
-  border-radius: 2px;
-  background: #e2e4e7;
+.sim-paso__alerta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
 }
-.plan__paso b {
+.sim-paso__alerta b {
   display: block;
+  color: var(--c-texto);
+}
+
+/* Candidata a la que la Directora simula */
+.candidata {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #a1a5ae;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #858993;
+}
+.candidata > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.candidata b {
   font-size: 16px;
   line-height: 24px;
   color: var(--c-texto);
 }
-.plan__punto {
+
+/* Plan: encabezado */
+.plan-cab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.plan-tag {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #c94e22;
+  color: #fff;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.plan-cab h1 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.plan-cab p {
+  font-size: 16px;
+  line-height: 24px;
+  color: #6e727c;
+}
+.plan-aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e67b52;
+  border-radius: 8px;
+  background: #fdf1ec;
+  font-size: 16px;
+  line-height: 24px;
+}
+.plan-aviso fry-icon {
   flex: none;
-  width: 40px;
-  height: 40px;
+}
+
+/* Marca circular de cada etapa (hoy: oscura; las demás, del color del nivel) */
+.marca {
+  flex: none;
   display: grid;
   place-items: center;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: #dc582a;
+  background: #1c1f28;
 }
-.plan__punto img {
-  width: 20px;
-  height: 20px;
+.marca img {
+  width: 16px;
+  height: 16px;
 }
-.plan__paso--hoy .plan__punto {
-  background: #2c2f39;
+
+/* Esta campaña: dónde está hoy y su meta */
+.hoy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #6e727c;
+  border-radius: 16px;
 }
-.plan__paso--meta .plan__punto {
-  border: 2px solid #c8963e;
-  background: #f5e9d6;
+.hoy__cab,
+.etapa__cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.plan__paso--meta::before {
-  display: none;
+.hoy__cab b {
+  display: block;
+  font-size: 16px;
+  line-height: 24px;
 }
-.plan__cuando {
+.hoy__cab span {
+  font-size: 14px;
+  line-height: 20px;
+  color: #575b66;
+}
+.hoy__datos {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.hoy__dato {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.hoy__dato b {
+  font-size: 36px;
+  line-height: 44px;
   font-weight: 600;
-  color: var(--c-naranja-oscuro);
+  color: var(--c-texto);
 }
-.plan__enlace {
-  margin-top: 4px;
-  padding: 4px 0;
+.hoy__flecha {
+  font-size: 24px;
+  line-height: 32px;
+  color: #6e727c;
+}
+.hoy__barra {
+  height: 8px;
+  border-radius: 4px;
+  background: #e5e3db;
+  overflow: hidden;
+}
+.hoy__barra span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #1c1f28;
+  transition: width 0.4s;
+}
+.hoy__suma {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.hoy__cajas {
+  display: flex;
+  gap: 8px;
+}
+.caja {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f5f2f0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.caja b {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--c-texto);
+}
+.caja--gana b {
+  color: #a83c18;
+}
+.hoy__llegas {
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+
+/* Etapas desplegables, cada una del color de su nivel */
+.etapas {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.etapa {
+  --etapa-color: #0071d0;
+  --etapa-marca: #005dae;
+  --etapa-fondo: #ecf4ff;
+  --etapa-texto: #005dae;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--etapa-color);
+  border-radius: 16px;
+}
+.etapa--abierta {
+  box-shadow: inset 0 0 0 1px var(--etapa-color);
+}
+.etapa--cemSenior {
+  --etapa-color: #008059;
+  --etapa-marca: #008059;
+  --etapa-fondo: #e5f7ed;
+  --etapa-texto: #006b4a;
+}
+.etapa--aspirante {
+  --etapa-color: #521856;
+  --etapa-marca: #521856;
+  --etapa-fondo: #fad8fb;
+  --etapa-texto: #521856;
+}
+.etapa--directora {
+  --etapa-color: #9b6400;
+  --etapa-marca: #9b6400;
+  --etapa-fondo: #fff2d6;
+  --etapa-texto: #9b6400;
+}
+.etapa__cab {
+  width: 100%;
+  text-align: left;
+}
+.etapa .marca {
+  background: var(--etapa-marca);
+}
+.etapa__textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.etapa__gana {
+  color: #a83c18;
+}
+.etapa__chevron {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.etapa__campanas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.etapa-campana {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--etapa-fondo);
+}
+.etapa-campana--actual {
+  box-shadow: inset 0 0 0 1px var(--etapa-color);
+}
+.etapa-campana__cuando {
+  flex: none;
+  width: 92px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--etapa-texto);
+}
+.etapa-campana__cuando span {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.etapa-campana__texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.etapa-campana__texto b {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--c-texto);
+}
+.fuentes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--etapa-fondo);
+  font-size: 14px;
+  line-height: 20px;
+}
+.fuentes__titulo,
+.fuentes__nota {
+  color: #6e727c;
+}
+.fuentes__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fuentes__fila b {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--etapa-texto);
+}
+.fuentes__total {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.fuentes__total b {
+  font-size: 20px;
+  line-height: 28px;
+}
+.etapa__enlace {
+  align-self: flex-start;
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
   color: var(--c-texto);
   text-decoration: underline;
 }
-.plan__llegada {
+/* Simulador de formación: qué hace la candidata y qué le toca a la Directora */
+.etapa__voces {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.etapa__voz {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--c-fondo-suave);
+}
+.etapa__voz b {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-texto-suave);
+}
+.etapa__voz--tu {
+  background: #fff1e1;
+}
+.etapa__voz--tu b {
+  color: var(--c-naranja-oscuro);
+}
+
+/* Llegada a Directora */
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 16px;
-  border: 1px solid #e78a6a;
+  border: 1px solid #e67b52;
   border-radius: 16px;
   background: #fde4da;
   font-size: 16px;
   line-height: 24px;
 }
-.plan__llegada > b {
-  display: block;
+.meta > b {
   font-size: 18px;
-  color: var(--c-naranja-oscuro);
+  line-height: 24px;
+  color: #a83c18;
 }
-.plan__sueno {
+.plan-sueno {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: 16px;
   padding: 16px;
   border: 1px solid var(--c-borde);
   border-radius: 16px;
@@ -185,70 +624,29 @@
   line-height: 20px;
   color: #575b66;
 }
-.plan__sueno img {
+.plan-sueno img {
   flex: none;
   width: 36px;
   height: 36px;
   object-fit: contain;
 }
-.plan__sueno > div > b {
+.plan-sueno > div > b {
   display: block;
   font-size: 16px;
   line-height: 24px;
   color: var(--c-texto);
 }
-.simulador__acciones {
+.plan-acciones {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin: 24px 0 16px;
-  font-size: 16px;
-  line-height: 24px;
+  gap: 16px;
 }
-
-/* Simulador de formación */
-.simulada {
+.plan-notas {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
-  margin-bottom: 24px;
-  padding: 12px 16px;
-  border: 1px solid #a1a5ae;
-  border-radius: 16px;
-  font-size: 14px;
-  line-height: 20px;
-  color: #33353d;
 }
-.simulada > div {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.simulada b {
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--c-texto);
-}
-.plan__voz {
-  margin-top: 8px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--c-fondo-suave);
-}
-.plan__voz b {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--c-texto-suave);
-}
-.plan__voz--tu {
-  background: #fff1e1;
-}
-.plan__voz--tu b {
-  color: var(--c-naranja-oscuro);
-}
-.plan__nota {
-  margin-top: 16px;
+.plan-nota {
   padding: 12px 16px;
   border-left: 4px solid #9b6400;
   border-radius: 4px;
@@ -258,180 +656,78 @@
   color: #311d00;
 }
 
-/* Pregunta única: contador de activas con botones grandes */
-.contador {
+/* Hojas del plan: compartir con la Directora y plan guardado */
+.hoja-plan__cab {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  margin-top: 8px;
-  padding: 20px 16px;
-  border: 2px solid var(--c-borde);
-  border-radius: 24px;
-  background: #fff;
+  padding: 24px 64px 0 24px;
 }
-.contador__boton {
+.hoja-plan__avatar {
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
   border-radius: 50%;
-  background: #c94e22;
-  color: #fff;
-  font-size: 36px;
-  line-height: 1;
-  font-weight: 600;
+  object-fit: cover;
 }
-.contador__boton:disabled {
-  background: var(--c-borde);
-  color: var(--c-texto-sutil);
-}
-.contador__boton:active:not(:disabled) {
-  transform: scale(0.94);
-}
-.contador__valor {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--c-texto-suave);
-}
-.contador__valor b {
-  font-size: 56px;
-  line-height: 60px;
-  color: var(--c-texto);
-}
-
-/* Composición de activas de la próxima campaña */
-.proxima {
-  padding: 16px;
-  border: 1px solid #e78a6a;
-  border-radius: 16px;
-  background: #fde4da;
-}
-.proxima__etiqueta {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  color: #a83c18;
-}
-.proxima h2 {
-  margin: 2px 0 12px;
+.hoja-plan__cab b {
+  display: block;
   font-size: 20px;
   line-height: 28px;
+  font-weight: 600;
 }
-.proxima ul {
+.hoja-plan__cab span {
+  font-size: 14px;
+  line-height: 20px;
+  color: #575b66;
+}
+.hoja-plan__cuerpo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
+  padding: 16px 24px 8px;
+  font-size: 16px;
+  line-height: 24px;
+  color: #6e727c;
 }
-.proxima__fila {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff;
-  border-left: 4px solid;
-}
-.proxima__fila > b {
-  flex: none;
-  min-width: 32px;
-  font-size: 24px;
-  line-height: 28px;
-  text-align: center;
-}
-.proxima__fila span {
+.mensaje {
   display: flex;
   flex-direction: column;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--c-texto-suave);
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid #575b66;
+  border-radius: 8px;
 }
-.proxima__fila span b {
+.mensaje:focus-within {
+  outline: 2px solid var(--c-texto);
+  outline-offset: -1px;
+}
+.mensaje__rotulo {
   font-size: 14px;
   line-height: 20px;
   color: var(--c-texto);
 }
-.proxima__fila--repiten {
-  border-color: #7fb23a;
-}
-.proxima__fila--reactivar {
-  border-color: #f0b323;
-}
-.proxima__como {
-  margin-top: 12px;
-  font-size: 14px;
-  line-height: 20px;
-  color: #1c1f28;
-}
-.proxima__como b {
-  display: block;
-  color: #c94e22;
-}
-.proxima__fila--nuevas {
-  border-color: #1f6fd0;
-}
-
-/* Meta de activas y ganancia de cada etapa */
-.plan__meta {
-  font-weight: 600;
+.mensaje__campo {
+  min-height: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   color: var(--c-texto);
+  resize: vertical;
 }
-.plan__desglose {
-  margin-top: 4px;
+.mensaje__campo:focus {
+  outline: none;
+}
+.mensaje__contador {
+  align-self: flex-end;
   font-size: 14px;
   line-height: 20px;
+  color: #575b66;
 }
-.plan__desglose summary {
-  width: fit-content;
-  color: #c94e22;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-  list-style: none;
-}
-.plan__desglose summary::-webkit-details-marker {
-  display: none;
-}
-.plan__desglose ul {
-  margin-top: 6px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #f7f3ee;
-}
-.plan__desglose li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-/* Meta de activas de cada campaña de la etapa */
-.plan__campanas {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 8px 0;
-}
-.plan__campanas li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #f7f3ee;
-  font-size: 12px;
-  line-height: 16px;
-}
-.plan__campana {
-  flex: none;
-  width: 72px;
+.hoja-plan__ayuda {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
-  color: var(--c-naranja-oscuro);
-}
-.plan__campanas li b {
-  font-size: 14px;
-  line-height: 20px;
+  color: #575b66;
 }

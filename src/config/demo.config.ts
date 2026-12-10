@@ -53,7 +53,7 @@ export interface Nivel {
   resumenPlan?: string
 }
 
-/** Línea del desglose de Mi negocio. */
+/** Línea del desglose de Mi campaña. */
 export interface LineaDesglose {
   concepto: string
   monto: number
@@ -61,7 +61,7 @@ export interface LineaDesglose {
   programa?: boolean
 }
 
-/** Grupo del desglose de Mi negocio, con sus líneas. */
+/** Grupo del desglose de Mi campaña, con sus líneas. */
 export interface GrupoDesglose {
   titulo: string
   lineas: LineaDesglose[]
@@ -82,15 +82,14 @@ export interface Metricas {
 }
 
 /** Candidata del grupo de una Directora Junior o Senior (Parte B). */
-export type FuenteGanancia = 'incorporaYGana' | 'eligeCrecer' | 'red' | 'bonoFnd'
-/** Etapa del plan de 9 campañas: nivel al que se llega, meta de activas y ganancia por campaña (USD). */
+export type FuenteGanancia = 'ventaPersonal' | 'incorporaYGana' | 'red' | 'eligeCrecer'
+/** Etapa del plan de 9 campañas: nivel al que se llega y meta de activas por campaña. */
 export interface EtapaPlanConfig {
   llega: NivelId
   /** Estatus que empiezan el plan en esta etapa. */
   desde: Sigla[]
   /** Meta de activas al cierre de cada campaña; null = la lámina no la indica. */
   activas: (number | null)[]
-  ganancias: Record<FuenteGanancia, number[]>
 }
 export interface Candidata extends Metricas {
   id: string
@@ -162,6 +161,12 @@ export interface Ascenso {
   desde: string
   hacia: string
   beneficios: string[]
+  /** Popup del bono: "estás a …" (sigue a "Tienes n Emprendedoras listas para formarse y"). */
+  aUnPaso: string
+  /** Popup del bono: fila "Te falta: …". */
+  falta: string
+  /** Popup del bono: qué gana al formar. */
+  alFormar: string
 }
 
 export interface Perfil {
@@ -181,7 +186,7 @@ export interface Perfil {
     creditoYanbal: number
     ventaPersonal: number
   }
-  /** Desglose de Mi negocio; sin las bonificaciones, debe sumar gananciaActual. */
+  /** Desglose de Mi campaña; sin las bonificaciones, debe sumar gananciaActual. */
   desglose: GrupoDesglose[]
   /**
    * Avance hacia el siguiente nivel (solo Emprendedoras): texto con montos entre
@@ -206,11 +211,10 @@ export const CONFIG = {
       factor: 1 / 3.75,
       // TODO validar con Comercial: el folleto PAR+ de Ecuador no trae ganancias por campaña ni bono de
       // formación; estos montos son los de Perú llevados a dólares con esa equivalencia y redondeados.
-      // Los desgloses de Mi negocio suman su total también en dólares.
+      // Los desgloses de Mi campaña suman su total también en dólares.
       montosAdaptados: {
         // Cifra de carrera, bono de formación y umbral de Venta GP
-        1820: 485,
-        750: 200,
+        2300: 613,
         15000: 4000,
         // Requisitos de nivel: Nivel 1 de Ganamás y venta de Grupo Personal de CEM Senior
         470: 125,
@@ -219,33 +223,22 @@ export const CONFIG = {
         // (sin bonificaciones: cada total es la suma de sus líneas ya adaptadas)
         300: 80,
         600: 160,
-        970: 260,
-        1400: 375,
-        2250: 605,
-        3260: 870,
-        4190: 1115,
-        2480: 660,
-        1650: 440,
-        // Líneas del desglose de Mi negocio
+        900: 240,
+        1300: 346,
+        1900: 507,
+        3600: 960,
+        // Líneas del desglose de Mi campaña
         40: 10,
         50: 15,
         60: 15,
         100: 25,
         120: 30,
-        130: 35,
         150: 40,
-        500: 135,
-        650: 175,
-        2200: 590,
         2700: 720,
-        // Reparto del 4% y el 2% — TODO validar con Comercial (cifras de demo consistentes con los totales).
-        450: 120,
-        200: 55,
-        // Beneficios con cifras y avance hacia el siguiente nivel
-        // Composición de la ganancia de Directora (suman 485)
-        220: 60,
-        1200: 320,
-        400: 105,
+        200: 53,
+        // Bono Cuadrante A (está en el desglose de Junior y en la composición de Directora, que suma 613)
+        400: 107,
+        // Avance hacia el siguiente nivel
         1910: 510,
         2400: 640,
       },
@@ -259,26 +252,31 @@ export const CONFIG = {
     actualizado: 'Actualizado 09:30 a.m.',
   },
 
-  /** Cifra de carrera: siempre "desde S/1,820 por campaña". */
-  gananciaDirectora: 1820,
+  /**
+   * Cifra de carrera: siempre "desde S/2,300 por campaña". Es la ganancia promedio de una
+   * Directora Junior en Perú (correo "Información solicitada - FND", docs/fuentes).
+   */
+  gananciaDirectora: 2300,
 
   /** Directora madre por defecto de las Emprendedoras. */
   directoraPorDefecto: 'Gabriela',
 
   video: {
-    youtubeId: 'YL7sFP6tr2M',
-    url: 'https://www.youtube.com/watch?v=YL7sFP6tr2M',
+    youtubeId: 'oplEkod1eLY',
+    url: 'https://www.youtube.com/watch?v=oplEkod1eLY',
   },
 
   urls: {
-    /** Texto corto del enlace de simulación en los mensajes de la Líder. TODO: enlace real. */
-    linkSimulacion: 'maya.yanbal.com/simulador',
+    /** Texto corto del enlace de la proyección en los mensajes de la Líder. TODO: enlace real. */
+    linkProyeccion: 'maya.yanbal.com/proyeccion',
     /** Texto corto con el que se muestra el enlace a Mi carrera en los mensajes. TODO: enlace real. */
     linkMiCarrera: 'maya.yanbal.com/mi-carrera',
   },
 
-  /** Bono de formación: siempre "S/750". Nunca va en mensajes a candidatas o emprendedoras. */
-  bonoFormacion: 750,
+  /** Bono de Formación de Nueva Directora (Junior y Senior): S/600. Nunca va en mensajes a candidatas o emprendedoras. */
+  bonoFormacion: 600,
+  /** Cómo se paga el bono (popup de Formaciones). TODO validar con Comercial. */
+  bonoFormacionNota: '*Bono de {100} durante 6 campañas.',
 
   /** Umbrales de "cumple": los mismos para la vista de Directora y la de Líderes. */
   umbrales: { ventaGP: 15000, activas: 10, pped: 3 } satisfies Metricas as Metricas,
@@ -317,11 +315,11 @@ export const CONFIG = {
       },
     } as Partial<Record<NivelId, { ella: string; tu: string; suDirectora: string }>>,
     /**
-     * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial).
-     * Montos en dólares, por campaña; en Perú se convierten al tipo de cambio de la demo.
-     * TODO validar con Comercial: montos para Perú y metas de activas de C4–C5 y C7–C8
-     * (la lámina solo da la meta al cierre de cada etapa). La lámina totaliza la etapa de
-     * Directora en 1.753 USD, pero sus celdas suman 1.653; aquí se usan las celdas.
+     * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial): metas de activas
+     * por etapa. Las ganancias de cada campaña se calculan con `reglas`, en soles, a partir de los
+     * programas y porcentajes del correo "Información solicitada - FND" (docs/fuentes).
+     * TODO validar con Comercial: metas de activas de C4–C5 y C7–C8 (la lámina solo da la meta
+     * al cierre de cada etapa) y la venta promedio por activa.
      */
     plan: {
       /** "Refleja la retención del 80%": activas que repiten pedido de una campaña a la siguiente. */
@@ -332,43 +330,43 @@ export const CONFIG = {
       primerosPedidos: 4,
       /** Cómo se logran: 2 spa faciales por semana, 8 en la campaña. */
       spaFacial: { porSemana: 2, porCampana: 8 },
+      /** Nombres de las fuentes de la ganancia de cada campaña (valen para la Emprendedora y para su candidata). */
       fuentes: {
+        ventaPersonal: 'Venta personal',
         incorporaYGana: 'Incorpora y Gana',
+        red: 'Ganancia del grupo',
         eligeCrecer: 'Elige Crecer',
-        red: 'Ganancia de tu red',
-        bonoFnd: 'Bono de Nueva Directora',
+      } as Record<FuenteGanancia, string>,
+      /** Cómo se explica cada fuente en "De dónde sale tu ganancia". */
+      fuentesDetalle: {
+        ventaPersonal: 'lo que ya ganas con tus pedidos',
+        incorporaYGana: '{150} por cada consultora nueva',
+        red: 'un porcentaje de la venta de tu grupo',
+        eligeCrecer: 'bono de {600} por incorporar 3 campañas seguidas',
+      } as Record<FuenteGanancia, string>,
+      /**
+       * Reglas con las que se calcula la ganancia de cada campaña, en soles (correo de Comercial):
+       * - Venta personal: lo que ya gana con sus pedidos; la misma cifra que la composición de la
+       *   ganancia de Directora (beneficiosDirectora).
+       * - Incorpora y Gana: hasta S/150 por cada nueva consultora → por cada primer pedido del plan.
+       * - Elige Crecer: hasta S/600 por incorporar 3 campañas consecutivas → una vez por etapa, al cierre.
+       * - Ganancia del grupo: el porcentaje del nivel que tiene durante la etapa sobre la venta del
+       *   grupo (activas × venta promedio por activa). CEM Senior 4%, Aspirante 5% a 8% (6% en la
+       *   demo), Directora 10%. La venta por activa es el Nivel 1 de Ganamás; con 30 activas y 10%
+       *   la primera campaña como Directora da ≈ gananciaDirectora.
+       */
+      reglas: {
+        ventaPersonal: 275,
+        incorporaYGanaPorNueva: 150,
+        eligeCrecer: 600,
+        ventaPorActiva: 470,
+        porcentajeGrupo: { consultora: 0, cem: 0, cemSenior: 0.04, aspirante: 0.06, directora: 0.1 } as Record<NivelId, number>,
       },
-      /** Premios de una vez por etapa: con más o menos campañas no se repiten, se cobran al cierre de la etapa. */
-      fuentesUnicas: ['eligeCrecer', 'bonoFnd'] as FuenteGanancia[],
       etapas: [
-        {
-          llega: 'cemSenior',
-          desde: ['CNS', 'CEM'],
-          activas: [5, 8, 13],
-          ganancias: { incorporaYGana: [60, 120, 180], eligeCrecer: [0, 0, 200], red: [0, 0, 58], bonoFnd: [0, 0, 0] },
-        },
-        {
-          llega: 'aspirante',
-          desde: ['CES'],
-          activas: [null, null, 21],
-          ganancias: { incorporaYGana: [180, 180, 180], eligeCrecer: [0, 0, 200], red: [77, 92, 104], bonoFnd: [0, 0, 0] },
-        },
-        {
-          llega: 'directora',
-          desde: [],
-          activas: [null, null, 30],
-          ganancias: { incorporaYGana: [180, 180, 180], eligeCrecer: [0, 0, 200], red: [180, 307, 326], bonoFnd: [0, 0, 100] },
-        },
+        { llega: 'cemSenior', desde: ['CNS', 'CEM'], activas: [5, 8, 13] },
+        { llega: 'aspirante', desde: ['CES'], activas: [null, null, 21] },
+        { llega: 'directora', desde: [], activas: [null, null, 30] },
       ] as EtapaPlanConfig[],
-    },
-    /** El plan contado como historia (una idea por pantalla). */
-    historia: {
-      /** Prueba social de la portada (dato de la demo). */
-      planesArmados: 1240,
-      /** Opciones de largo del plan ("¿en cuántas campañas quieres ser Directora?"); la metodología lo hace en 9. */
-      campanas: [6, 9, 12],
-      /** Etiquetas del contador de ganancia, de menor a mayor. */
-      etiquetasGanancia: ['Bien', 'Muy bien', 'Estupendo'],
     },
   },
 
@@ -376,21 +374,21 @@ export const CONFIG = {
   activasDirectora: 20,
 
   /**
-   * Beneficios del modal "Así una Directora gana". Los que llevan monto son la composición
-   * oficial de la ganancia de Directora y suman CONFIG.gananciaDirectora (se comprueba al final).
-   * TODO validar con Comercial: criterio del viaje.
+   * Beneficios del modal "Así una Directora gana". Los que llevan monto reparten la ganancia
+   * promedio de Directora Junior y suman CONFIG.gananciaDirectora (se comprueba al final); el bono
+   * de desempeño es el de Cuadrante A de Junior a Regional. TODO validar con Comercial: criterio del viaje.
    */
   beneficiosDirectora: [
     {
       icono: 'monedero',
       titulo: 'Tu venta personal',
-      monto: 220,
+      monto: 275,
       detalle: 'Lo que ya ganas con tus pedidos, en Nivel 1 de Ganamás.',
     },
     {
       icono: 'bolsa',
       titulo: 'Tu Grupo Personal',
-      monto: 1200,
+      monto: 1625,
       detalle: 'Hoy ganas 4% y 2%. Como Directora, el 10% de la venta de tu grupo, con al menos {activas} activas.',
       /** Para quienes aún no ganan por grupo (CNS y CEM). */
       detalleSinGrupo: 'El 10% de la venta de tu grupo, con al menos {activas} activas.',
@@ -460,7 +458,10 @@ export const CONFIG = {
     } as Record<string, string>,
   },
 
-  /** Camino de carrera, de menor a mayor. */
+  /**
+   * Camino de carrera, de menor a mayor. Las ganancias referenciales son las ganancias promedio
+   * por campaña en Perú que mandó Comercial (correo "Información solicitada - FND").
+   */
   niveles: [
     {
       id: 'consultora',
@@ -475,7 +476,7 @@ export const CONFIG = {
       nombre: 'Consultora Emprendedora',
       descripcion: 'Además de vender, incorporas nuevas consultoras y ganas por cada una.',
       requisitos: ['Venta personal en Nivel 1 de Ganamás ({470})', '1 nueva consultora activa en Nivel 1'],
-      gananciaReferencial: 600,
+      gananciaReferencial: 900,
       corto: 'CEM',
       resumenPlan: 'Venta en Nivel 1 ({470}) y tu primera consultora activa.',
     },
@@ -490,7 +491,7 @@ export const CONFIG = {
         '5 activas directas',
         'Venta de Grupo Personal de {6000}',
       ],
-      gananciaReferencial: 970,
+      gananciaReferencial: 1300,
       corto: 'CEM SR',
       resumenPlan: 'En una campaña: Nivel 1, 2 primeros pedidos, 5 activas y {6000} de venta de grupo.',
     },
@@ -504,7 +505,7 @@ export const CONFIG = {
         'Morosidad dentro del límite',
         'Entrevista de postulación',
       ],
-      gananciaReferencial: 1400,
+      gananciaReferencial: 1900,
       corto: 'ASP',
       resumenPlan: '60% de la meta de venta de grupo, calificación al día, morosidad bajo 5% y entrevista.',
     },
@@ -520,10 +521,10 @@ export const CONFIG = {
         'Morosidad dentro del límite',
         '8 cursos completados',
       ],
-      gananciaReferencial: 1820,
+      gananciaReferencial: 2300,
       gananciaDesde: true,
       corto: 'DIR',
-      resumenPlan: '20 activas, meta de venta completa y 8 cursos → ganas desde {1820} por campaña.',
+      resumenPlan: '20 activas, meta de venta completa y 8 cursos → ganas desde {2300} por campaña.',
     },
   ] satisfies Nivel[] as Nivel[],
 
@@ -532,13 +533,13 @@ export const CONFIG = {
       sigla: 'CNS',
       grupo: 'emprendedora',
       descripcion: 'Consultora — vende, aún no ha incorporado a nadie',
-      gananciaActual: 130,
+      gananciaActual: 300,
       nivel: 'consultora',
       campana: { ventaGP: 0, activasGrupo: 0, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 520 },
       desglose: [
         {
           titulo: 'Mi Venta Personal',
-          lineas: [{ concepto: 'Escala del 25% dto.', monto: 130 }],
+          lineas: [{ concepto: 'Escala del 25% dto.', monto: 300 }],
         },
         { titulo: 'Bonificaciones', bonificacion: true, lineas: [{ concepto: 'Wafflera Oster', monto: 50 }] },
       ],
@@ -548,13 +549,13 @@ export const CONFIG = {
       sigla: 'CEM',
       grupo: 'emprendedora',
       descripcion: 'Consultora Emprendedora — vende e incorpora nuevas consultoras',
-      gananciaActual: 300,
+      gananciaActual: 900,
       nivel: 'cem',
       campana: { ventaGP: 400, activasGrupo: 1, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 400 },
       desglose: [
         {
           titulo: 'Venta Personal',
-          lineas: [{ concepto: 'Escala del 25% dto.', monto: 100 }],
+          lineas: [{ concepto: 'Escala del 25% dto.', monto: 450 }],
         },
         {
           titulo: 'Bonificaciones',
@@ -566,10 +567,10 @@ export const CONFIG = {
         },
         {
           titulo: 'Programas',
+          // Incorpora y Gana: hasta S/150 por cada nueva consultora. Elige Crecer: hasta S/600 por 3 campañas.
           lineas: [
-            // TODO validar con Comercial el monto por incorporada.
             { concepto: 'Incorpora y Gana', monto: 150, programa: true },
-            { concepto: 'Elige Crecer', monto: 50, programa: true },
+            { concepto: 'Elige Crecer', monto: 300, programa: true },
           ],
         },
       ],
@@ -579,24 +580,23 @@ export const CONFIG = {
       sigla: 'CES',
       grupo: 'emprendedora',
       descripcion: 'Consultora Emprendedora Senior — lidera un grupo propio de consultoras',
-      gananciaActual: 970,
+      gananciaActual: 1300,
       nivel: 'cemSenior',
       campana: { ventaGP: 6400, activasGrupo: 6, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 480 },
       desglose: [
         {
           titulo: 'Venta Grupo Personal',
-          // TODO validar con Comercial el reparto del 4% y el 2%.
           lineas: [
-            { concepto: '4% de la venta de tus hijas', monto: 450 },
+            { concepto: '4% de la venta de tus hijas', monto: 500 },
             { concepto: '2% de la venta de tus nietas', monto: 200 },
           ],
         },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 120 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 300 }] },
         {
           titulo: 'Programas',
           lineas: [
             { concepto: 'Incorpora y Gana', monto: 150, programa: true },
-            { concepto: 'Elige Crecer', monto: 50, programa: true },
+            { concepto: 'Elige Crecer', monto: 150, programa: true },
           ],
         },
       ],
@@ -606,11 +606,12 @@ export const CONFIG = {
       sigla: 'JNR',
       grupo: 'directora',
       descripcion: 'Directora Junior — gestiona su Grupo Personal, aún sin hijas directoras',
-      gananciaActual: 2250,
-      campana: { ventaGP: 18900, activasGrupo: 24, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
+      gananciaActual: 2300,
+      campana: { ventaGP: 18400, activasGrupo: 24, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
-        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2200 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 50 }] },
+        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 10%', monto: 1840 }] },
+        { titulo: 'Bonos', lineas: [{ concepto: 'Bono Cuadrante A', monto: 400 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 60 }] },
         {
           titulo: 'Bonificaciones',
           bonificacion: true,
@@ -625,12 +626,12 @@ export const CONFIG = {
       sigla: 'SNR',
       grupo: 'directora',
       descripcion: 'Directora Senior — ya formó a una Directora',
-      gananciaActual: 3260,
+      gananciaActual: 3600,
       campana: { ventaGP: 24500, activasGrupo: 31, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
-        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2700 }] },
-        { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 5% por 1 hija Directora', monto: 500 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 60 }] },
+        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 10%', monto: 2450 }] },
+        { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 4.5% por 1 hija Directora', monto: 900 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 250 }] },
         {
           titulo: 'Bonificaciones',
           bonificacion: true,
@@ -646,12 +647,12 @@ export const CONFIG = {
       grupo: 'directora',
       // En esta demo la Super Senior sigue el mismo flujo que Junior y Senior (Formaciones y sus candidatas).
       descripcion: 'Directora Super Senior — ya formó a 3 Directoras',
-      gananciaActual: 4190,
+      gananciaActual: 6000,
       campana: { ventaGP: 31000, activasGrupo: 36, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 800 },
       desglose: [
-        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 8%', monto: 2480 }] },
-        { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 5.5% por 3 hijas Directoras', monto: 1650 }] },
-        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 60 }] },
+        { titulo: 'Venta Grupo Personal', lineas: [{ concepto: 'Honorarios 10%', monto: 3100 }] },
+        { titulo: 'Ganancia por hijas Directoras', lineas: [{ concepto: 'Comisión 5% por 3 hijas Directoras', monto: 2700 }] },
+        { titulo: 'Venta Personal', lineas: [{ concepto: 'Escala del 25% dto.', monto: 200 }] },
         {
           titulo: 'Bonificaciones',
           bonificacion: true,
@@ -679,20 +680,26 @@ export const CONFIG = {
       desde: 'Directora Junior',
       hacia: 'Directora Senior',
       beneficios: [
-        'Ganas 5% por tus hijas Directoras (hoy 4.5%)',
-        'Empiezas a ganar por tus nietas Directoras (0.3%)',
+        'Empiezas a ganar 4.5% por la venta de tus hijas Directoras',
+        'Bono de formación de {600} por cada nueva Directora',
         'Quedas a 2 formaciones de Super Senior',
       ],
+      aUnPaso: 'estás a una formación de ascender a Directora Senior',
+      falta: '1 formación para ser Senior',
+      alFormar: 'Al formar ganarás 4.5% cada campaña por la venta de tus hijas Directoras.',
     },
     SNR: {
       titulo: 'Forma 2 Directoras más y asciende a Super Senior.',
       desde: 'Directora Senior',
       hacia: 'Directora Super Senior',
       beneficios: [
-        'Ganas 5.5% por tus hijas Directoras (hoy 5%)',
-        'Ganas 0.5% por tus nietas Directoras (hoy 0.3%)',
-        'Accedes al programa de auto',
+        'Ganas 5% por tus hijas Directoras (hoy 4.5%)',
+        'Empiezas a ganar por tus nietas Directoras (0.3%)',
+        'Quedas a 2 formaciones de Regional',
       ],
+      aUnPaso: 'estás a 2 formaciones de ascender a Directora Super Senior',
+      falta: '2 formaciones para ser Super Senior',
+      alFormar: 'Al formar ganarás 5% cada campaña por la venta de tus hijas Directoras (hoy 4.5%).',
     },
   } as Partial<Record<Sigla, Ascenso>>,
 
@@ -880,7 +887,7 @@ export function esSigla(valor: string | null | undefined): valor is Sigla {
   return !!valor && (SIGLAS as string[]).includes(valor)
 }
 
-// Comprobación de consistencia: el desglose de Mi negocio, sin las bonificaciones, debe sumar
+// Comprobación de consistencia: el desglose de Mi campaña, sin las bonificaciones, debe sumar
 // la ganancia del perfil — en soles y en los montos adaptados de EC.
 if (import.meta.env.DEV) {
   const enEC = (monto: number) => CONFIG.paises.EC.montosAdaptados[monto] ?? Math.round(monto * CONFIG.paises.EC.factor)

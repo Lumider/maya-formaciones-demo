@@ -62,14 +62,14 @@ export function mensajeADirectoraHija(directora: DirectoraEvaluada): string {
   const saludo = `Hola ${primerNombre(directora.nombre)} 🧡 Estuve revisando tu grupo en Maya`
   const altas = directora.emprendedoras.filter((e) => e.potencial === 'alto')
   const medias = directora.emprendedoras.filter((e) => e.potencial === 'medio')
-  const cierre = 'Si quieres, simulamos juntas su crecimiento y armamos el plan. Dime cuándo te queda bien.'
+  const cierre = 'Si quieres, proyectamos juntas su crecimiento y armamos el plan. Dime cuándo te queda bien.'
 
   if (altas.length === 1) {
     return [
       `${saludo} y tienes una gran oportunidad: ${altas[0].nombre} ya registró que quiere ser Directora y tiene potencial alto.`,
       'Es justo la formación que pactaste en tu plan. ¿Ya conversaste con ella? Sería bueno que le agendes su semillero esta semana, antes de que se enfríe.',
       cierre,
-      CONFIG.urls.linkSimulacion,
+      CONFIG.urls.linkProyeccion,
     ].join('\n\n')
   }
   if (altas.length > 1) {
@@ -77,7 +77,7 @@ export function mensajeADirectoraHija(directora: DirectoraEvaluada): string {
       `${saludo} y tienes una gran oportunidad: ${altas.length} de tus emprendedoras ya registraron que quieren ser Directoras y tienen potencial alto: ${enumerar(altas.map((e) => e.nombre))}.`,
       'Con ellas puedes cumplir la formación que pactaste en tu plan. ¿Ya conversaste con ellas? Sería bueno que les agendes su semillero esta semana, antes de que se enfríe.',
       cierre,
-      CONFIG.urls.linkSimulacion,
+      CONFIG.urls.linkProyeccion,
     ].join('\n\n')
   }
   if (medias.length === 1) {

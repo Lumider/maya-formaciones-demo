@@ -203,19 +203,56 @@
   line-height: 20px;
   color: #575b66;
 }
-.avance__barra {
-  display: block;
-  height: 6px;
-  margin-top: 12px;
-  border-radius: 999px;
-  background: var(--c-banner);
-  overflow: hidden;
+
+/* Camino horizontal con las fichas 3D de Mi carrera (a 0.6 de su tamaño) */
+.camino-h {
+  display: flex;
+  align-items: flex-start;
+  margin: 16px -4px 0;
 }
-.avance__barra i {
-  display: block;
-  height: 100%;
+.camino-h__nodo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+/* Tramo hasta el nodo anterior: naranja hasta el nivel actual, gris después */
+.camino-h__nodo + .camino-h__nodo::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: calc(50% + 18px);
+  width: calc(100% - 36px);
+  height: 5px;
   border-radius: 999px;
-  background: var(--c-naranja);
+  background: #e6e8ec;
+}
+.camino-h__nodo--anterior + .camino-h__nodo::before {
+  background: #dc582a;
+}
+.camino-h__ficha {
+  position: relative;
+  display: block;
+  width: 68px;
+  height: 67px;
+  zoom: 0.6;
+}
+.camino-h__nodo--meta .camino-h__ficha {
+  margin-top: -2px;
+}
+.camino-h__nodo small {
+  font-size: 12px;
+  line-height: 16px;
+  color: #1c1f28;
+  white-space: nowrap;
+}
+.camino-h__nodo--actual small,
+.camino-h__nodo--meta small {
+  color: #2c2f39;
+  font-weight: 600;
 }
 
 /* Selector de variante del flujo (para entrevistas): mismas cards que "Da el siguiente paso" */

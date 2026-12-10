@@ -5,11 +5,12 @@ import type { Grupo } from '../config/demo.config'
 export const RUTAS = {
   config: '/config',
   inicio: '/',
-  miNegocio: '/mi-negocio',
+  miCampana: '/mi-campana',
   misGrupos: '/mis-grupos',
   programas: '/programas',
+  /** Oculta por ahora: no está en RUTAS_POR_GRUPO, así que #/mi-carrera vuelve a Inicio. */
   miCarrera: '/mi-carrera',
-  simulador: '/simulador',
+  simulador: '/proyeccion',
   formaciones: '/formaciones',
   chatDirectora: '/chat/directora',
   /** Prefijo: /chat/candidata/{id} */
@@ -17,15 +18,15 @@ export const RUTAS = {
   /** Prefijo: /chat/programa/{id} (contactos de la sección Programas) */
   chatPrograma: '/chat/programa/',
   emprendedoras: '/emprendedoras',
-  /** Prefijo: /simulador-formacion/{id de candidata} */
-  simuladorFormacion: '/simulador-formacion/',
+  /** Prefijo: /proyeccion-formacion/{id de candidata} */
+  simuladorFormacion: '/proyeccion-formacion/',
   /** Prefijo: /chat/directora-hija/{id} */
   chatDirectoraHija: '/chat/directora-hija/',
 } as const
 
 const RUTAS_POR_GRUPO: Record<Grupo, string[]> = {
-  emprendedora: [RUTAS.inicio, RUTAS.miNegocio, RUTAS.misGrupos, RUTAS.programas, RUTAS.miCarrera, RUTAS.simulador, RUTAS.chatDirectora, RUTAS.chatPrograma],
-  directora: [RUTAS.inicio, RUTAS.miNegocio, RUTAS.misGrupos, RUTAS.programas, RUTAS.formaciones, RUTAS.chatCandidata, RUTAS.chatPrograma, RUTAS.simuladorFormacion],
+  emprendedora: [RUTAS.inicio, RUTAS.miCampana, RUTAS.misGrupos, RUTAS.programas, RUTAS.simulador, RUTAS.chatDirectora, RUTAS.chatPrograma],
+  directora: [RUTAS.inicio, RUTAS.miCampana, RUTAS.misGrupos, RUTAS.programas, RUTAS.formaciones, RUTAS.chatCandidata, RUTAS.chatPrograma, RUTAS.simuladorFormacion],
   lider: [RUTAS.inicio, RUTAS.emprendedoras, RUTAS.chatDirectoraHija],
 }
 

@@ -1,11 +1,11 @@
 import { NotaLegal } from '../components/NotaLegal'
 import { CONFIG, type GrupoDesglose, type LineaDesglose } from '../config/demo.config'
 import { dinero } from '../domain/format'
+import { etiquetaCampana, simularPlan } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import bolsa from '../assets/figma/mi-negocio/moneybag.png'
-import billetesA from '../assets/figma/mi-negocio/banner-billetes-a.png'
-import billetesB from '../assets/figma/mi-negocio/banner-billetes-b.png'
+import billetes from '../assets/figma/mi-negocio/banner-billetes-b.png'
 import monedas from '../assets/figma/mi-negocio/venta-coins.png'
 import estrellaChica from '../assets/figma/mi-negocio/venta-star-small.png'
 import estrellaGrande from '../assets/figma/mi-negocio/venta-star-large.png'
@@ -13,17 +13,11 @@ import monedero from '../assets/figma/mi-negocio/coinpurse.png'
 import alerta from '../assets/figma/mi-negocio/alert.png'
 import trofeo from '../assets/figma/mi-carrera-sin/award.png'
 
-export function MiNegocio() {
-  const { sesion, perfil, mio, abrirFlujo, abrirPopupBono, avisar, aceptarPlan, sonar } = useDemo()
+export function MiCampana() {
+  const { sigla, perfil, mio, abrirFlujo, abrirPopupBono, avisar, aceptarPlan, sonar } = useDemo()
   const { actual } = CONFIG.campana
   const campanas = [actual, actual - 1, actual - 2]
   const fueraDeAlcance = () => avisar('Fuera del alcance de esta demo')
-
-  // Propuesta del Figma que se está probando (A: recuadro de bonificaciones · B: separador "Además ganas").
-  const variante = sesion?.varianteGanancia ?? 'A'
-  const esB = variante === 'B'
-  const billetes = esB ? billetesB : billetesA
-  const flecha = esB ? 'arrow-right-outline' : undefined
 
   // Las bonificaciones (premios en producto) van aparte: no suman a la ganancia estimada.
   const ganancias = perfil.desglose.filter((grupo) => !grupo.bonificacion)
@@ -33,6 +27,8 @@ export function MiNegocio() {
   const conBannerCarrera = perfil.grupo === 'emprendedora' && !mio.sueno
   // Lo que dejó el flujo de carrera vive aquí: su sueño (editable) y su intención de ser Directora.
   const sueno = perfil.grupo === 'emprendedora' ? mio.sueno : null
+  // El plan que guardó o compartió en el simulador, armado otra vez con sus datos.
+  const planGuardado = perfil.grupo === 'emprendedora' && mio.plan ? simularPlan(sigla, mio.plan.activas, mio.sueno?.monto ?? null, mio.plan.campanas) : null
   const quieroSerDirectora = () => {
     aceptarPlan()
     sonar('logro')
@@ -51,7 +47,7 @@ export function MiNegocio() {
         <p>
           {CONFIG.campana.corte} | {CONFIG.campana.actualizado}
         </p>
-        <h1 className="t-titulo">Mi negocio</h1>
+        <h1 className="t-titulo">Mi campaña</h1>
       </header>
 
       <div className="negocio__tabs" role="tablist">
@@ -113,6 +109,28 @@ export function MiNegocio() {
         </section>
       )}
 
+      {planGuardado && (
+        <section className="tarjeta mi-plan" aria-label="Tu plan">
+          <div className="mi-plan__texto">
+            <span className="mi-sueno__rotulo">Tu plan</span>
+            <b>Directora en {etiquetaCampana(planGuardado.llegada)}</b>
+            <p>
+              Empiezas en {etiquetaCampana(planGuardado.inicio)} · {planGuardado.campanas} campañas
+            </p>
+          </div>
+          <button
+            className="mi-sueno__quiero"
+            onClick={() => {
+              sonar('toque')
+              navegar(RUTAS.simulador)
+            }}
+          >
+            Ver mi plan
+          </button>
+        </section>
+      )}
+
+      {/* Propuesta B del Figma (Ganancia x Audiencia): las bonificaciones van tras el separador "Además ganas". */}
       <section className="tarjeta ganancia">
         <div className="ganancia__cuerpo">
           <div className="ganancia__cabecera">
@@ -137,18 +155,7 @@ export function MiNegocio() {
             ))}
           </div>
 
-          {bonificaciones.length > 0 && !esB && (
-            <div className="bonificaciones">
-              <h3>
-                <fry-icon name="gift-01-outline" size="16" />
-                Bonificaciones *
-              </h3>
-              <FilasDesglose lineas={bonificaciones} />
-              <p className="bonificaciones__nota">* Valor referencial del producto.</p>
-            </div>
-          )}
-
-          {bonificaciones.length > 0 && esB && (
+          {bonificaciones.length > 0 && (
             <>
               <p className="ademas">
                 <span>Además ganas</span>
@@ -158,7 +165,7 @@ export function MiNegocio() {
               </div>
               <p className="ganancia__ayuda">
                 <fry-icon name="info-filled" size="16" />
-                <span>Valor referencial de los productos.</span>
+                <span>Valor referencial de los productos. No suma a tu ganancia estimada.</span>
               </p>
             </>
           )}
@@ -174,8 +181,8 @@ export function MiNegocio() {
                   hierarchy="secondary"
                   size="small"
                   text="Conoce más"
-                  icon-right={flecha}
-                  onfryClick={() => abrirFlujo('selector')}
+                  icon-right="arrow-right-outline"
+                  onfryClick={() => abrirFlujo('beneficios')}
                 />
               </div>
             </div>
@@ -191,8 +198,8 @@ export function MiNegocio() {
                 <fry-button
                   hierarchy="secondary"
                   size="small"
-                  text={esB ? 'Conoce más' : 'Ver mis Potenciales'}
-                  icon-right={flecha}
+                  text="Conoce más"
+                  icon-right="arrow-right-outline"
                   onfryClick={verBono}
                 />
               </div>

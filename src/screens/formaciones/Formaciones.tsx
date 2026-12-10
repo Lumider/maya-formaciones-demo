@@ -116,13 +116,7 @@ export function Formaciones() {
       )}
 
       {popupBono && (
-        <PopupBono
-          candidatas={candidatas}
-          onCerrar={cerrarPopupBono}
-          onVerListas={() => irAFiltro('listas')}
-          onInvitar={() => irAFiltro('cumplen')}
-          onElegir={(c) => irAFiltro(c.potencial === 'alto' ? 'listas' : 'cumplen', c.id)}
-        />
+        <PopupBono candidatas={candidatas} onCerrar={cerrarPopupBono} onVerListas={() => irAFiltro('listas')} />
       )}
     </div>
   )

@@ -5,9 +5,6 @@
   gap: 16px;
   padding: 24px 0;
 }
-.carrera--con-sueno {
-  padding-top: 0;
-}
 .carrera__seccion {
   display: flex;
   flex-direction: column;
@@ -67,6 +64,60 @@
   border-radius: 50%;
 }
 
+/* Card "Tu sueño" sobre el camino (Figma): tarjeta con borde, nube al pie y destello */
+.sueno-card--camino {
+  position: relative;
+  overflow: hidden;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-borde);
+  border-bottom-width: 1px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.5));
+}
+.sueno-card--camino .sueno-card__texto,
+.sueno-card--camino .sueno-card__editar {
+  position: relative;
+}
+.sueno-card--camino .sueno-card__etiqueta {
+  background: #d3e7ff;
+  color: #003567;
+}
+.sueno-card--camino .sueno-card__editar {
+  width: 32px;
+  height: 32px;
+  background: #c94e22;
+  transition: background 0.15s, transform 0.12s ease-out;
+}
+.sueno-card--camino .sueno-card__editar:hover {
+  background: #a83c18;
+}
+.sueno-card--camino .sueno-card__editar:active {
+  transform: scale(0.94);
+}
+.sueno-card__nube {
+  position: absolute;
+  right: -28px;
+  bottom: -20px;
+  width: 159px;
+  height: 62px;
+  transform: rotate(-0.74deg);
+  pointer-events: none;
+}
+.sueno-card__destello {
+  position: absolute;
+  right: 2px;
+  top: -3px;
+  width: 37px;
+  height: 37px;
+  pointer-events: none;
+  animation: destello 2.4s ease-in-out infinite;
+}
+@keyframes destello {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
 /* Banner "Rumbo hacia Directora" */
 .rumbo {
   position: relative;
@@ -108,36 +159,42 @@
   font-size: 20px;
 }
 
-/* Camino de carrera: lienzo fijo de 312×599 como en el Figma */
+/* Camino de carrera: lienzo fijo de 312×700 como en el Figma, con fichas 3D */
 .camino {
   position: relative;
   align-self: center;
-  width: 312px;
-  height: 560px;
+  margin-top: 20px;
 }
 .camino__ruta {
   position: absolute;
-  left: 86.12px;
-  top: 20.84px;
   overflow: visible;
 }
 .nodo {
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  width: max-content;
 }
 .nodo--etiqueta-derecha {
   flex-direction: row-reverse;
 }
 /* Nombre completo del nivel, en texto suelto y en varias líneas (como en el Figma) */
 .nodo__etiqueta {
-  max-width: 100px;
-  color: #1c1f28;
+  max-width: 112px;
+  color: #000;
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
+  text-align: right;
+}
+.nodo--etiqueta-derecha .nodo__etiqueta {
+  max-width: 142px;
   text-align: left;
+}
+.nodo--meta .nodo__etiqueta {
+  color: #2c2f39;
+  font-weight: 600;
 }
 .nodo__aqui {
   display: block;
@@ -152,65 +209,124 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.nodo__circulo {
+/* Fichas 3D (Component 1/2 del Figma) y pedestal con trofeo (Component 3) */
+.moneda,
+.pedestal {
   flex: none;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--c-borde);
-  border-radius: 50%;
-  background: #fff;
+  display: block;
+  width: 68px;
+  height: 67px;
+  overflow: visible;
+  transition: transform 0.12s ease-out;
 }
-.nodo__circulo img {
-  width: 24px;
-  height: 24px;
+.nodo:active .moneda,
+.nodo:active .pedestal {
+  transform: translateY(3px);
 }
-.nodo--anterior .nodo__circulo {
-  border-color: #fff;
-  background: #dc582a;
+.pedestal {
+  position: relative;
 }
-.nodo--actual .nodo__circulo {
-  border-color: #7a2e14;
-  background: #dc582a;
+.pedestal svg {
+  display: block;
+  overflow: visible;
 }
-.nodo--actual .nodo__etiqueta,
-.nodo--meta .nodo__etiqueta {
-  color: #2c2f39;
-  font-weight: 600;
+.pedestal__trofeo {
+  position: absolute;
+  left: 6px;
+  top: -24px;
+  width: 61.5px;
+  height: 61.5px;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
 }
-.nodo--meta .nodo__circulo {
-  border-color: #c8963e;
-  background: #f5e9d6;
+/* El prototipo alterna cada 300 ms entre la ficha en reposo y la "hundida": cara 8 px abajo, canto a la mitad */
+.moneda__canto {
+  transform-box: fill-box;
+  transform-origin: bottom;
 }
-.nodo--meta .nodo__circulo img {
-  width: 30px;
-  height: 30px;
+.moneda--animada .moneda__cara,
+.pedestal--animado .moneda__cara {
+  animation: ficha-cara 0.9s ease-in-out infinite;
+}
+.moneda--animada .moneda__canto,
+.pedestal--animado .moneda__canto {
+  animation: ficha-canto 0.9s ease-in-out infinite;
+}
+.pedestal--animado .pedestal__trofeo {
+  animation: ficha-trofeo 0.9s ease-in-out infinite;
+}
+@keyframes ficha-cara {
+  0%, 66%, 100% { transform: translateY(0); }
+  33% { transform: translateY(8px); }
+}
+@keyframes ficha-canto {
+  0%, 66%, 100% { transform: scaleY(1); }
+  33% { transform: scaleY(0.5); }
+}
+@keyframes ficha-trofeo {
+  0%, 66%, 100% { transform: translateY(0); }
+  33% { transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moneda__cara,
+  .moneda__canto,
+  .pedestal__trofeo {
+    animation: none !important;
+  }
 }
 
-/* El siguiente nivel pulsa para invitar a tocarlo: mismo halo que el Q en curso de la tarjeta "Crecimiento DIR" */
-.nodo--siguiente {
-  isolation: isolate;
+/* Globo que cuelga del nodo actual: lo que ganaría en el siguiente nivel y sus requisitos */
+.globo {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 242px;
+  padding: 14px 16px 15px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(#dc582a, #dc582a) padding-box,
+    linear-gradient(#e8734b, #ec9172) border-box;
+  color: #fff;
+  text-align: center;
+  filter: drop-shadow(0 8px 18px rgba(220, 88, 42, 0.28));
 }
-.nodo--siguiente .nodo__circulo {
-  position: relative;
-  border-color: #dc582a;
-}
-.nodo--siguiente .nodo__circulo::before {
+.globo::before {
   content: '';
   position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 50%;
+  top: -7px;
+  left: calc(var(--flecha, 121px) - 8px);
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid #e8734b;
+  border-left: 2px solid #e8734b;
+  border-radius: 2px 0 0 0;
   background: #dc582a;
-  pointer-events: none;
-  animation: nodo-pulso 1.6s ease-out infinite;
+  transform: rotate(45deg);
 }
-.nodo--siguiente .nodo__etiqueta {
-  color: #c94e22;
+.globo__texto {
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
 }
-@keyframes nodo-pulso {
-  0% { opacity: 0.5; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.8); }
+.globo__boton {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1f28;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transition: transform 0.12s ease-out, background 0.12s;
+}
+.globo__boton:active {
+  transform: scale(0.97);
+  background: #fde4da;
 }
 
 /* Cards "Da el siguiente paso" */

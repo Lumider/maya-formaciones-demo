@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
 import { EtiquetaPotencial } from '../components/EtiquetaPotencial'
 import { NotaLegal } from '../components/NotaLegal'
-import { PreguntaActivas } from '../components/PreguntaActivas'
-import { ProximaCampana } from '../components/ProximaCampana'
 import { CONFIG, type NivelId } from '../config/demo.config'
 import { candidatasDe } from '../domain/formaciones'
-import { dinero, dineroLocal } from '../domain/format'
+import { dinero } from '../domain/format'
 import { primerNombre, type Potencial } from '../domain/potencial'
 import { etiquetaCampana, siglaDeNivel, simularPlan } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
-import estrella from '../assets/figma/mi-carrera-sin/node-star-white.svg'
-import trofeo from '../assets/figma/mi-carrera-sin/node-trophy.svg'
+import { PasoUno } from './simulador/PasoUno'
+import { PlanDetalle } from './simulador/PlanDetalle'
 
 /** La candidata a la que la Directora simula. */
 interface Caso {
@@ -44,12 +42,14 @@ function useCaso(id: string): Caso | null {
 
 /**
  * Simulador de formación, para Directoras Junior en adelante: cuándo llegaría la candidata
- * a Directora y qué le toca a quien la acompaña en cada etapa.
+ * a Directora y qué le toca a quien la acompaña en cada etapa. Mismas pantallas que el
+ * simulador de la Emprendedora, en tercera persona.
  */
 export function SimuladorFormacion({ id }: { id: string }) {
-  const { dejarBorrador } = useDemo()
+  const { sesion, dejarBorrador, sonar } = useDemo()
   const caso = useCaso(id)
   const [activas, setActivas] = useState<number | null>(null)
+  const [campanas, setCampanas] = useState<number | null>(null)
 
   useEffect(() => {
     if (!caso) navegar(RUTAS.inicio, { reemplazar: true })
@@ -59,11 +59,14 @@ export function SimuladorFormacion({ id }: { id: string }) {
   const corto = primerNombre(caso.nombre)
   const sigla = siglaDeNivel(caso.nivel)
 
-  if (activas === null) {
+  if (activas === null || campanas === null) {
     return (
-      <PreguntaActivas
+      <PasoUno
+        sigla={sigla}
+        activasInicial={activas ?? caso.activas}
+        campanasInicial={campanas}
         encabezado={
-          <div className="simulada">
+          <div className="candidata">
             <div>
               <span>{caso.nombreNivel}</span>
               <b>{caso.nombre}</b>
@@ -71,124 +74,83 @@ export function SimuladorFormacion({ id }: { id: string }) {
             <EtiquetaPotencial potencial={caso.potencial} />
           </div>
         }
-        pregunta={`¿Cuántas activas tiene ${corto} hoy?`}
-        ayuda="Activas son las consultoras de su grupo que pasaron pedido esta campaña. Maya ya trae su dato; corrígelo si cambió."
-        inicial={caso.activas}
-        textoFinal="Ver su plan"
+        textos={{
+          activas: `¿Cuántas activas tiene ${corto} hoy?`,
+          ayudaActivas: 'Son las consultoras de su grupo que pasaron pedido esta campaña. Maya ya trae su dato; corrígelo si cambió.',
+          resumenActivas: (n) => `${corto} tiene ${n} ${n === 1 ? 'activa' : 'activas'} hoy.`,
+          campanas: '¿En cuántas campañas quieres formarla?',
+          alerta: (n, nuevas) => `Con ${n} campañas tendría que sumar unas ${nuevas} activas nuevas por campaña. Puedes seguir si quieres.`,
+          boton: 'Ver su plan',
+        }}
+        sonar={sonar}
         onSalir={() => navegar(caso.rutaVolver)}
-        onListo={setActivas}
+        onListo={(a, c) => {
+          sonar('logro')
+          setActivas(a)
+          setCampanas(c)
+        }}
       />
     )
   }
 
-  const plan = simularPlan(sigla, activas, null)
+  const plan = simularPlan(sigla, activas, null, campanas)
   const llegada = etiquetaCampana(plan.llegada)
 
   // El mensaje va a la candidata. Nunca menciona el bono.
   const compartir = () => {
+    sonar('enviar')
     dejarBorrador({
       chat: caso.chat.id,
-      texto: `Hola ${corto} 👋 Armé tu plan en el simulador: serías Directora en ${plan.campanas} campañas empezando en ${etiquetaCampana(plan.inicio)}. Mira tu camino y cuéntame qué te parece. Lo hacemos juntas: ${CONFIG.urls.linkMiCarrera}`,
+      texto: `Hola ${corto} 👋 Soy ${sesion?.nombre ?? ''}. Te armé tu plan de formación en Maya: serías Directora en ${llegada}. Léelo con calma y dime cuándo podemos conversar: ${CONFIG.urls.linkMiCarrera}`,
     })
     navegar(caso.chat.ruta)
   }
 
   return (
-    <div className="simulador">
-      <div className="simulador__barra">
-        <button className="regresar" onClick={() => navegar(caso.rutaVolver)}>
-          <fry-icon name="chevron-left-outline" size="16" />
-          Regresar
-        </button>
-      </div>
-
-      <span className="simulador__etiqueta">El plan de {corto}</span>
-      <h1 className="simulador__pregunta">
-        {corto} sería Directora en {llegada}
-      </h1>
-      <p className="simulador__ayuda">
-        Empezando en {etiquetaCampana(plan.inicio)}, su formación toma {plan.campanas} campañas con tu acompañamiento.
-      </p>
-
-      <ProximaCampana datos={plan.proxima} tercera={corto} />
-
-      <ol className="plan">
-        {plan.etapas.map((e) => {
-          const esMeta = e.nivel.id === 'directora'
-          const voces = CONFIG.simulador.acompanamiento[e.nivel.id]
-          return (
-            <li className={`plan__paso ${esMeta ? 'plan__paso--meta' : ''}`} key={e.nivel.id}>
-              <span className="plan__punto">
-                <img src={esMeta ? trofeo : estrella} alt="" />
-              </span>
-              <div>
-                <b>{esMeta ? 'Se forma como Directora' : `Llega a ${e.nivel.nombre}`}</b>
-                <p className="plan__cuando">
-                  {e.campanas === 1
-                    ? `${etiquetaCampana(e.desde)} · 1 campaña`
-                    : `De ${etiquetaCampana(e.desde)} a ${etiquetaCampana(e.hasta)} · ${e.campanas} campañas`}
-                </p>
-                <p className="plan__meta">Cierra con {e.metaActivas} activas</p>
-                <details className="plan__desglose">
-                  <summary>Ver campaña por campaña</summary>
-                  <ul className="plan__campanas" aria-label="Activas por campaña">
-                    {e.porCampana.map((c) => (
-                      <li key={c.campana}>
-                        <span className="plan__campana">{etiquetaCampana(c.campana)}</span>
-                        <span>
-                          <b>{c.meta} activas</b>
-                          {c.hoy > 0 && `Repiten ${c.repiten}`}
-                          {c.reactivar > 0 && ` · reactiva ${c.reactivar}`}
-                          {c.nuevas > 0 && `${c.hoy > 0 ? ' · ' : ''}suma ${c.nuevas} ${c.nuevas === 1 ? 'nueva' : 'nuevas'}`}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-                <p>En esta etapa ella ganaría {dineroLocal(e.ganancia)}*</p>
-                {voces && (
-                  <>
-                    <p className="plan__voz">
-                      <b>Ella</b>
-                      {voces.ella}
-                    </p>
-                    <p className="plan__voz plan__voz--tu">
-                      <b>Tú</b>
-                      {voces.tu}
-                    </p>
-                  </>
-                )}
-              </div>
-            </li>
+    <PlanDetalle
+      plan={plan}
+      nivelHoy={caso.nombreNivel}
+      candidata={corto}
+      sonar={sonar}
+      extraEtapa={(e) => {
+        const voces = CONFIG.simulador.acompanamiento[e.nivel.id]
+        return (
+          voces && (
+            <div className="etapa__voces">
+              <p className="etapa__voz">
+                <b>Ella</b>
+                {voces.ella}
+              </p>
+              <p className="etapa__voz etapa__voz--tu">
+                <b>Tú</b>
+                {voces.tu}
+              </p>
+            </div>
           )
-        })}
-        <li className="plan__llegada">
-          <b>
-            ¡{corto} es Directora desde {llegada}!
-          </b>
-          <p>
-            Recibes tu bono de formación de <b>{dinero(CONFIG.bonoFormacion)}*</b> y ganas una nueva Directora hija.
+        )
+      }}
+      metaExtra={
+        <p>
+          Recibes tu bono de formación de <b>{dinero(CONFIG.bonoFormacion)}*</b> y ganas una nueva Directora hija.
+        </p>
+      }
+      acciones={
+        <>
+          <fry-button hierarchy="primary" full-width icon-left="whatsapp-outline" text={`Compartir este plan con ${caso.chat.con}`} onfryClick={compartir} />
+          <fry-button hierarchy="secondary" full-width text="Proyectar de nuevo" onfryClick={() => setCampanas(null)} />
+        </>
+      }
+      notas={
+        <>
+          <p className="plan-nota">
+            <b>Crecimiento paralelo:</b> cuando {corto} ascienda, sus activas salen de tu Grupo Personal. Planifica incorporar en
+            paralelo para que tu grupo no baje.
           </p>
-        </li>
-      </ol>
-
-      <p className="plan__nota">
-        <b>Crecimiento paralelo:</b> cuando {corto} ascienda, sus activas salen de tu Grupo Personal. Planifica
-        incorporar en paralelo para que tu grupo no baje.
-      </p>
-
-      <div className="simulador__acciones">
-        <fry-button
-          hierarchy="primary"
-          full-width
-          icon-left="whatsapp-outline"
-          text={`Compartir este plan con ${caso.chat.con}`}
-          onfryClick={compartir}
-        />
-        <fry-button hierarchy="secondary" full-width text="Cambiar sus activas" onfryClick={() => setActivas(null)} />
-      </div>
-      <NotaLegal tipo="simulador" />
-      <NotaLegal tipo="bono" />
-    </div>
+          <NotaLegal tipo="simulador" />
+          <NotaLegal tipo="bono" />
+        </>
+      }
+      onRegresar={() => setCampanas(null)}
+    />
   )
 }

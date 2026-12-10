@@ -12,6 +12,8 @@ import anillosWhatsapp from '../assets/figma/mi-carrera-sin/whatsapp-rings.svg'
 import anilloGrande from '../assets/figma/mi-carrera-sin/ring-2.svg'
 import anilloMedio from '../assets/figma/mi-carrera-sin/ring-1.svg'
 import anilloCentro from '../assets/figma/mi-carrera-sin/ring-center.svg'
+import nube from '../assets/figma/mi-carrera-camino/nube.svg'
+import destello from '../assets/figma/mi-carrera-camino/destello.svg'
 
 export function MiCarrera() {
   const { mio, abrirFlujo, sonar } = useDemo()
@@ -25,23 +27,25 @@ export function MiCarrera() {
   }
 
   return (
-    <div className={`carrera ${sueno ? 'carrera--con-sueno' : ''}`}>
-      {sueno ? (
-        <section className="sueno-card">
-          <img className="sueno-card__trofeo" src={trofeo} alt="" />
-          <div className="sueno-card__texto">
-            <span className="sueno-card__etiqueta">Tu sueño</span>
-            <b>{sueno.texto}</b>
-          </div>
-          <button className="sueno-card__editar" onClick={() => {
-              sonar('toque')
-              abrirFlujo('sueno', true)
-            }} aria-label="Editar tu sueño">
-            <fry-icon name="edit-01-outline" color="#c94e22" />
-          </button>
-        </section>
-      ) : (
-        <section className="carrera__seccion">
+    <div className="carrera">
+      <section className="carrera__seccion">
+        <h1 className="t-titulo">Mi carrera</h1>
+        {sueno ? (
+          <section className="sueno-card sueno-card--camino">
+            <img className="sueno-card__nube" src={nube} alt="" />
+            <img className="sueno-card__destello" src={destello} alt="" />
+            <div className="sueno-card__texto">
+              <span className="sueno-card__etiqueta">Tu sueño</span>
+              <b>{sueno.texto}</b>
+            </div>
+            <button className="sueno-card__editar" onClick={() => {
+                sonar('toque')
+                abrirFlujo('sueno', true)
+              }} aria-label="Editar tu sueño">
+              <fry-icon name="edit-01-outline" color="#fff" size="16" />
+            </button>
+          </section>
+        ) : (
           <div className="rumbo">
             <span className="rumbo__imagen">
               <img src={sacoMonedas} alt="" />
@@ -61,11 +65,7 @@ export function MiCarrera() {
               }}
             />
           </div>
-        </section>
-      )}
-
-      <section className="carrera__seccion">
-        <h1 className="t-titulo">Mi carrera</h1>
+        )}
         <CaminoCarrera
           onElegir={(indice) => {
             sonar('abrir')
@@ -89,7 +89,7 @@ export function MiCarrera() {
           }}>
           <span className="paso-card__texto">
             <b>
-              Simula tu carrera <fry-icon name="arrow-right-outline" size="20" />
+              Proyecta tu carrera <fry-icon name="arrow-right-outline" size="20" />
             </b>
             <span>Calcula con tus números cuánto ganarías en cada nivel.</span>
           </span>

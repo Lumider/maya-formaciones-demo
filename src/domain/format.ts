@@ -38,12 +38,6 @@ export function dinero(montoEnSoles: number): string {
   return dineroLocal(montoLocal(montoEnSoles))
 }
 
-/** Monto dado en dólares (plan de 9 campañas) en la moneda del país; en soles se redondea a 10. */
-export function montoDesdeDolares(usd: number): number {
-  const local = (usd * datosPais().factor) / CONFIG.paises.EC.factor
-  return datosPais().factor === CONFIG.paises.EC.factor ? usd : Math.round(local / 10) * 10
-}
-
 /** Reemplaza los montos entre llaves de un texto del config: "Ganamás ({470})" → "Ganamás (S/470)". */
 export function conMontos(texto: string): string {
   return texto.replace(/\{(\d+)\}/g, (_, monto: string) => dinero(Number(monto)))
