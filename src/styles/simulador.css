@@ -452,12 +452,7 @@
   --etapa-fondo: #e5f7ed;
   --etapa-texto: #006b4a;
 }
-.etapa--aspirante {
-  --etapa-color: #521856;
-  --etapa-marca: #521856;
-  --etapa-fondo: #fad8fb;
-  --etapa-texto: #521856;
-}
+/* Aspirante usa el azul por defecto de .etapa */
 .etapa--directora {
   --etapa-color: #9b6400;
   --etapa-marca: #9b6400;
