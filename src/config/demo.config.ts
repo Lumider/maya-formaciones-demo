@@ -340,7 +340,7 @@ export const CONFIG = {
       /** Cómo se explica cada fuente en "De dónde sale tu ganancia". */
       fuentesDetalle: {
         ventaPersonal: 'lo que ya ganas con tus pedidos',
-        incorporaYGana: '{150} por cada consultora nueva',
+        incorporaYGana: '{150} por cada activa nueva',
         red: 'un porcentaje de la venta de tu grupo',
         eligeCrecer: 'bono de {600} por incorporar 3 campañas seguidas',
       } as Record<FuenteGanancia, string>,

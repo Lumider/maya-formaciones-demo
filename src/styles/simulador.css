@@ -345,47 +345,54 @@
   line-height: 20px;
   color: #575b66;
 }
-.hoy__datos {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
+.hoy__traer b {
+  display: block;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
 }
-.hoy__dato {
-  display: flex;
-  flex-direction: column;
+.hoy__traer p {
+  margin-top: 4px;
   font-size: 14px;
   line-height: 20px;
-  color: #6e727c;
+  color: #575b66;
 }
-.hoy__dato b {
-  font-size: 36px;
-  line-height: 44px;
-  font-weight: 600;
-  color: var(--c-texto);
+/* Una bolita por activa de la meta: llenas las de hoy, punteadas las que faltan traer */
+.hoy__grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.hoy__flecha {
-  font-size: 24px;
-  line-height: 32px;
-  color: #6e727c;
-}
-.hoy__barra {
-  height: 8px;
-  border-radius: 4px;
-  background: #e5e3db;
-  overflow: hidden;
-}
-.hoy__barra span {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
+.hoy__punto {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   background: #1c1f28;
-  transition: width 0.4s;
 }
-.hoy__suma {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
+.hoy__punto--nueva {
+  border: 2px dashed #a83c18;
+  background: #fcede2;
+}
+.hoy__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #575b66;
+}
+.hoy__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hoy__leyenda .hoy__punto {
+  width: 12px;
+  height: 12px;
+}
+.hoy__leyenda .hoy__punto--nueva {
+  border-width: 1.5px;
 }
 .hoy__cajas {
   display: flex;

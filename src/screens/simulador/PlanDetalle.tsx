@@ -52,9 +52,12 @@ export function PlanDetalle(props: Props) {
   const gana = candidata ? 'Ganaría' : 'Ganarías'
   const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
-  const sumaHoy = candidata
-    ? `Debe sumar ${plural(hoy.nuevas, 'nueva', 'nuevas')}${hoy.reactivar > 0 ? ` y reactivar ${hoy.reactivar}` : ''} esta campaña.`
-    : `Suma ${plural(hoy.nuevas, 'nueva', 'nuevas')}${hoy.reactivar > 0 ? ` y reactiva ${hoy.reactivar}` : ''} esta campaña.`
+  // Esta campaña se cuenta solo en activas: las que siguen del grupo de hoy y las que hay que traer.
+  const siguen = hoy.meta - hoy.nuevas
+  const activas = (n: number) => plural(n, 'activa', 'activas')
+  const traer = candidata
+    ? `${candidata} debe traer ${plural(hoy.nuevas, 'activa nueva', 'activas nuevas')} esta campaña`
+    : `Trae ${plural(hoy.nuevas, 'activa nueva', 'activas nuevas')} esta campaña`
 
   return (
     <div className="simulador">
@@ -93,29 +96,40 @@ export function PlanDetalle(props: Props) {
             <span>Esta campaña · {inicio}</span>
           </div>
         </div>
-        <div className="hoy__datos">
-          <div className="hoy__dato">
-            {candidata ? `${candidata} tiene` : 'Hoy tienes'}
-            <b>{hoy.hoy}</b>
-            {hoy.hoy === 1 ? 'activa' : 'activas'}
-          </div>
-          <span className="hoy__flecha" aria-hidden="true">
-            →
-          </span>
-          <div className="hoy__dato">
-            {candidata ? 'Su meta' : 'Tu meta'}
-            <b>{hoy.meta}</b>
-            activas
-          </div>
+        <div className="hoy__traer">
+          <b>{traer}</b>
+          <p>
+            {candidata ? `Hoy tiene ${activas(hoy.hoy)} y cierra` : `Hoy tienes ${activas(hoy.hoy)} y cierras`} la campaña con{' '}
+            {hoy.meta}.
+          </p>
         </div>
-        <div className="hoy__barra" role="progressbar" aria-valuemin={0} aria-valuemax={hoy.meta} aria-valuenow={hoy.hoy}>
-          <span style={{ width: `${Math.min(100, (hoy.hoy / hoy.meta) * 100)}%` }} />
+        <div className="hoy__grupo" role="img" aria-label={`${siguen} de hoy y ${hoy.nuevas} por traer: ${activas(hoy.meta)}`}>
+          {Array.from({ length: hoy.meta }, (_, i) => (
+            <span key={i} className={`hoy__punto ${i < siguen ? '' : 'hoy__punto--nueva'}`} />
+          ))}
         </div>
-        <p className="hoy__suma">{sumaHoy}</p>
+        <ul className="hoy__leyenda">
+          {siguen > 0 && (
+            <li>
+              <span className="hoy__punto" />
+              {siguen} {candidata ? 'de su grupo de hoy' : 'de tu grupo de hoy'}
+            </li>
+          )}
+          <li>
+            <span className="hoy__punto hoy__punto--nueva" />
+            {hoy.nuevas} por traer
+          </li>
+        </ul>
+        {siguen < hoy.hoy && (
+          <p className="hoy__llegas">
+            De {candidata ? 'sus' : 'tus'} {activas(hoy.hoy)} de hoy, lo usual es que {siguen}{' '}
+            {siguen === 1 ? 'repita' : 'repitan'} pedido.
+          </p>
+        )}
         <div className="hoy__cajas">
           <div className="caja">
-            Repiten pedido
-            <b>{hoy.repiten}</b>
+            Con una venta de
+            <b>{dineroLocal(hoy.venta)}</b>
           </div>
           <div className="caja caja--gana">
             {gana}
@@ -165,8 +179,8 @@ export function PlanDetalle(props: Props) {
                           {c.campana === plan.inicio && <span>Esta campaña</span>}
                         </span>
                         <span className="etapa-campana__texto">
-                          <b>{c.meta} activas</b>
-                          {plural(c.nuevas, 'primer pedido', 'primeros pedidos')}
+                          <b>Trae {plural(c.nuevas, 'activa nueva', 'activas nuevas')}</b>
+                          {candidata ? 'Cierra' : 'Cierras'} con {activas(c.meta)}
                           <span>
                             {candidata ? 'Gana' : 'Ganas'} {dineroLocal(c.ganancia)}
                           </span>

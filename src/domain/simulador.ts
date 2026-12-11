@@ -33,6 +33,8 @@ export interface ProximaCampana {
   repiten: number
   reactivar: number
   nuevas: number
+  /** Venta del grupo con la meta de activas cumplida, ya en la moneda del país. */
+  venta: number
   /** Lo que gana en esa campaña, ya en la moneda del país. */
   ganancia: number
 }
@@ -158,6 +160,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         repiten,
         reactivar: metaCampana - repiten - nuevas,
         nuevas,
+        venta: montoLocal(metaCampana * reglas.ventaPorActiva),
         ganancia: 0,
       })
       previas = metaCampana
