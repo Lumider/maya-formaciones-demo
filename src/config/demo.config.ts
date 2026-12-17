@@ -112,6 +112,23 @@ export interface RegistroCampana extends Metricas {
   ppedDirectos: number
 }
 
+/**
+ * Campaña cerrada de la propia Emprendedora, como la trae el Tracker de su Directora (BDM).
+ * El simulador parte de las últimas 3 para saber cómo viene: retención, activas nuevas y ventas.
+ */
+export interface CampanaCerrada {
+  /** Número de campaña (1–13). */
+  campana: number
+  /** Consultoras de su grupo que pasaron pedido. */
+  activas: number
+  /** De esas activas, las que ya estaban activas la campaña anterior. */
+  repitieron: number
+  /** Venta personal, en soles. */
+  ventaPersonal: number
+  /** Venta pública del grupo, en soles. */
+  ventaGP: number
+}
+
 /** Emprendedora del grupo de una Directora hija (Parte C). */
 export interface Emprendedora {
   id: string
@@ -186,6 +203,13 @@ export interface Perfil {
     creditoYanbal: number
     ventaPersonal: number
   }
+  /**
+   * Últimas 3 campañas cerradas (la más reciente primero), solo Emprendedoras: con ellas el
+   * simulador arranca sin preguntar. Las activas de hoy son las de `campana` (lo mismo que ve en
+   * el Home); el historial da la retención, las activas nuevas que viene sumando y sus ventas.
+   * TODO conectar con el Tracker de la Directora / BDM; en la demo son 3 campañas mock.
+   */
+  historial?: CampanaCerrada[]
   /** Desglose de Mi campaña; sin las bonificaciones, debe sumar gananciaActual. */
   desglose: GrupoDesglose[]
   /**
@@ -342,7 +366,7 @@ export const CONFIG = {
         ventaPersonal: 'lo que ya ganas con tus pedidos',
         incorporaYGana: '{150} por cada activa nueva',
         red: 'un porcentaje de la venta de tu grupo',
-        eligeCrecer: 'bono por incorporar 3 campañas seguidas: {200}, {400} u {800} según la etapa',
+        eligeCrecer: 'el bono de tu nivel de Elige Crecer cada 3 campañas: {240}, {480} o {680}',
       } as Record<FuenteGanancia, string>,
       /**
        * Reglas con las que se calcula la ganancia de cada campaña, en soles. Vienen del correo de
@@ -350,8 +374,10 @@ export const CONFIG = {
        * - Venta personal: lo que ya gana con sus pedidos; la misma cifra que la composición de la
        *   ganancia de Directora (beneficiosDirectora).
        * - Incorpora y Gana: S/150 por cada nueva consultora → por cada primer pedido del plan.
-       * - Elige Crecer: una vez por etapa, al cierre, con el tramo del programa que corresponde a la
-       *   etapa (M1 200, M2 400, M3 800).
+       * - Elige Crecer: el bono del nivel elegido (programas.eligeCrecer.niveles) cada 3 campañas.
+       *   El nivel también define el ritmo del plan: Nivel 3 = las campañas de la metodología,
+       *   Nivel 2 y Nivel 1 estiran el plan.
+       * - Retención y venta personal: por defecto las de aquí; si el perfil trae historial, las suyas.
        * - Ganancia del grupo: el porcentaje del nivel que tiene durante la etapa sobre la venta del
        *   grupo (activas × venta por activa + su venta personal). CEM Senior 4% con tope de 285 por
        *   campaña, Aspirante 5% (8% desde 18,400 de venta del grupo), Directora 10%. La calculadora
@@ -365,7 +391,6 @@ export const CONFIG = {
       reglas: {
         ventaPersonal: 275,
         incorporaYGanaPorNueva: 150,
-        eligeCrecer: { cemSenior: 200, aspirante: 400, directora: 800 } as Partial<Record<NivelId, number>>,
         /** Venta pública por activa del grupo, por campaña. */
         ventaPorActiva: 582,
         /** Venta personal (Nivel 1 de Ganamás) que suma a la venta del grupo. */
@@ -552,6 +577,11 @@ export const CONFIG = {
       gananciaActual: 300,
       nivel: 'consultora',
       campana: { ventaGP: 0, activasGrupo: 0, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 520 },
+      historial: [
+        { campana: c(-1), activas: 0, repitieron: 0, ventaPersonal: 520, ventaGP: 0 },
+        { campana: c(-2), activas: 0, repitieron: 0, ventaPersonal: 480, ventaGP: 0 },
+        { campana: c(-3), activas: 0, repitieron: 0, ventaPersonal: 510, ventaGP: 0 },
+      ],
       desglose: [
         {
           titulo: 'Mi Venta Personal',
@@ -568,6 +598,11 @@ export const CONFIG = {
       gananciaActual: 900,
       nivel: 'cem',
       campana: { ventaGP: 400, activasGrupo: 1, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 400 },
+      historial: [
+        { campana: c(-1), activas: 1, repitieron: 1, ventaPersonal: 400, ventaGP: 400 },
+        { campana: c(-2), activas: 1, repitieron: 0, ventaPersonal: 430, ventaGP: 380 },
+        { campana: c(-3), activas: 0, repitieron: 0, ventaPersonal: 390, ventaGP: 0 },
+      ],
       desglose: [
         {
           titulo: 'Venta Personal',
@@ -599,6 +634,11 @@ export const CONFIG = {
       gananciaActual: 1300,
       nivel: 'cemSenior',
       campana: { ventaGP: 6400, activasGrupo: 6, deudaActual: 120, creditoYanbal: 807, ventaPersonal: 480 },
+      historial: [
+        { campana: c(-1), activas: 6, repitieron: 4, ventaPersonal: 480, ventaGP: 6400 },
+        { campana: c(-2), activas: 5, repitieron: 4, ventaPersonal: 470, ventaGP: 5900 },
+        { campana: c(-3), activas: 4, repitieron: 3, ventaPersonal: 500, ventaGP: 5600 },
+      ],
       desglose: [
         {
           titulo: 'Venta Grupo Personal',
@@ -758,11 +798,18 @@ export const CONFIG = {
     eligeCrecer: {
       /** Campañas que dura el programa. */
       campanas: 3,
-      /** Escalones: activas que hay que crecer y bono que se gana, por país (en su moneda). */
+      /**
+       * Niveles: activas que hay que crecer en las 3 campañas y bono que se gana, por país (en su
+       * moneda). Reglas de Comercial: el programa puede empezar en cualquier campaña; en 3 campañas
+       * debe lograr lo que pide el nivel; si en una campaña no suma ninguna activa, vuelve a empezar
+       * en la siguiente; a la Emprendedora se le pide el Nivel 1 como mínimo. El simulador cobra el
+       * bono del nivel elegido cada 3 campañas.
+       * TODO validar con Comercial: bonos de Ecuador (son los de Perú a S/3.75 por dólar).
+       */
       niveles: [
-        { activas: 2, bono: { PE: 100, EC: 50 } },
-        { activas: 4, bono: { PE: 200, EC: 100 } },
-        { activas: 6, bono: { PE: 300, EC: 200 } },
+        { activas: 2, bono: { PE: 240, EC: 65 } },
+        { activas: 4, bono: { PE: 480, EC: 130 } },
+        { activas: 6, bono: { PE: 680, EC: 180 } },
       ] as { activas: number; bono: Record<Pais, number> }[],
       /** Avance propio de la Emprendedora (CEM y CEM Senior; la Consultora aún no participa). */
       miAvance: {

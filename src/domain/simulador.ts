@@ -1,4 +1,4 @@
-import { CONFIG, type EtapaPlanConfig, type FuenteGanancia, type Nivel, type NivelId, type Sigla } from '../config/demo.config'
+import { CONFIG, type CampanaCerrada, type EtapaPlanConfig, type FuenteGanancia, type Nivel, type NivelId, type Perfil, type Sigla } from '../config/demo.config'
 import { montoLocal } from './format'
 
 /** Campaña absoluta (C1 del año actual = 1) → "C4" este año, "C4 (2027)" si cruza de año. */
@@ -52,12 +52,82 @@ export interface Plan {
   proxima: ProximaCampana
   /** Campaña en la que la ganancia acumulada alcanza la meta del sueño; null si no hay meta. */
   campanaMeta: number | null
+  /** Nivel de Elige Crecer con el que se armó el plan (define el ritmo y el bono cada 3 campañas). */
+  nivelEligeCrecer: NivelEligeCrecer
 }
 
-/** Venta pública del grupo con `activas` en el grupo (más la venta personal de la Emprendedora). */
-export function ventaGrupo(activas: number): number {
-  const { ventaPorActiva, ventaPersonalNivel1 } = CONFIG.simulador.plan.reglas
-  return activas * ventaPorActiva + ventaPersonalNivel1
+export type NivelEligeCrecer = 1 | 2 | 3
+
+/** Punto de partida del plan: las activas de hoy y cómo viene en sus últimas campañas cerradas. */
+export interface Partida {
+  /** Activas de la campaña actual, lo mismo que ve en el Home. */
+  activas: number
+  /** Promedio de activas de las campañas del historial, solo como contexto. */
+  activasPromedio: number
+  /** Activas que repiten pedido de una campaña a la siguiente (0–1). */
+  retencion: number
+  /** Venta personal promedio, en soles. */
+  ventaPersonal: number
+  /** Venta del grupo promedio, en soles. */
+  ventaGP: number
+  /** Activas nuevas que sumó en esas campañas (las que no repetían). */
+  nuevasEn3: number
+  /** Campañas que abarca el historial (números 1–13), la más antigua y la más reciente. */
+  desde: number
+  hasta: number
+}
+
+/** Resume el historial de campañas cerradas (la más reciente primero) en el punto de partida del plan. */
+export function partidaDe(historial: CampanaCerrada[], activasHoy: number): Partida {
+  const n = historial.length
+  const suma = (f: (c: CampanaCerrada) => number) => historial.reduce((a, c) => a + f(c), 0)
+  // Retención: de las activas de cada campaña anterior, cuántas repitieron en la siguiente.
+  const pares = historial.slice(0, -1).map((c, i) => ({ repitieron: c.repitieron, base: historial[i + 1].activas }))
+  const base = pares.reduce((a, x) => a + x.base, 0)
+  const retencion = base > 0 ? pares.reduce((a, x) => a + x.repitieron, 0) / base : CONFIG.simulador.plan.retencion
+  return {
+    activas: activasHoy,
+    activasPromedio: n ? Math.round(suma((c) => c.activas) / n) : activasHoy,
+    retencion: Math.min(1, retencion),
+    ventaPersonal: n ? Math.round(suma((c) => c.ventaPersonal) / n) : CONFIG.simulador.plan.reglas.ventaPersonalNivel1,
+    ventaGP: n ? Math.round(suma((c) => c.ventaGP) / n) : 0,
+    nuevasEn3: suma((c) => c.activas - c.repitieron),
+    desde: historial[n - 1]?.campana ?? CONFIG.campana.actual,
+    hasta: historial[0]?.campana ?? CONFIG.campana.actual,
+  }
+}
+
+/** Punto de partida de una Emprendedora según su perfil; null si Maya no tiene su historial. */
+export function partidaDePerfil(perfil: Perfil): Partida | null {
+  return perfil.historial ? partidaDe(perfil.historial, perfil.campana.activasGrupo) : null
+}
+
+/** Nivel de Elige Crecer que va con su ritmo: el mayor cuyas activas a crecer ya viene sumando; mínimo el 1. */
+export function nivelRecomendado(partida: Partida): NivelEligeCrecer {
+  const { niveles } = CONFIG.programas.eligeCrecer
+  const logrados = niveles.filter((nivel) => partida.nuevasEn3 >= nivel.activas).length
+  return Math.min(3, Math.max(1, logrados)) as NivelEligeCrecer
+}
+
+/** Cuánto se estira el plan por cada nivel menos: 3 campañas en planes largos, 2 en los cortos. */
+function pasoCampanas(base: number): number {
+  return base >= 8 ? 3 : 2
+}
+
+/** Campañas del plan según el nivel de Elige Crecer: el 3 es el ritmo de la metodología; el 2 y el 1 lo estiran. */
+export function campanasDeNivel(nivel: NivelEligeCrecer, base: number): number {
+  return base + (3 - nivel) * pasoCampanas(base)
+}
+
+/** Nivel que corresponde a un largo de plan; null si no es uno de los tres. */
+export function nivelDeCampanas(campanas: number, base: number): NivelEligeCrecer | null {
+  const nivel = ([3, 2, 1] as NivelEligeCrecer[]).find((n) => campanasDeNivel(n, base) === campanas)
+  return nivel ?? null
+}
+
+/** Venta pública del grupo con `activas` en el grupo, más la venta personal de la Emprendedora (por defecto, el Nivel 1). */
+export function ventaGrupo(activas: number, ventaPersonal = CONFIG.simulador.plan.reglas.ventaPersonalNivel1): number {
+  return activas * CONFIG.simulador.plan.reglas.ventaPorActiva + ventaPersonal
 }
 
 /** Activas con las que se cierra una etapa: las que pide su umbral de venta, nunca menos que la lámina. */
@@ -115,11 +185,28 @@ function repartir(largos: number[], n: number): number[] {
  * etapa y quien ya tiene las activas de las primeras campañas, se las salta.
  * Con `campanasElegidas` el plan se estira o se comprime a ese largo: las metas de activas se
  * leen de la lámina interpolando. La ganancia de cada campaña sale de las reglas del config
- * (venta personal, Incorpora y Gana por cada nueva, porcentaje del grupo) y Elige Crecer se
- * cobra una vez por etapa, al cierre.
+ * (venta personal, Incorpora y Gana por cada nueva, porcentaje del grupo) y el bono de Elige
+ * Crecer del nivel elegido se cobra cada 3 campañas. Con `partida` (el historial real de la
+ * Emprendedora) la retención y la venta personal son las suyas en vez de las del config.
  */
-export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | null, campanasElegidas: number | null = null): Plan {
-  const { etapas: config, fuentes, reglas, retencion, primerosPedidos } = CONFIG.simulador.plan
+export interface AjustesPlan {
+  partida?: Partida | null
+  /** Si no viene, el que corresponde al largo del plan (o el 3). */
+  nivelEligeCrecer?: NivelEligeCrecer | null
+}
+
+export function simularPlan(
+  sigla: Sigla,
+  activasHoy: number,
+  meta: number | null,
+  campanasElegidas: number | null = null,
+  ajustes: AjustesPlan = {},
+): Plan {
+  const { etapas: config, fuentes, reglas, primerosPedidos } = CONFIG.simulador.plan
+  const eligeCrecer = CONFIG.programas.eligeCrecer
+  const partida = ajustes.partida ?? null
+  const retencion = partida?.retencion ?? CONFIG.simulador.plan.retencion
+  const ventaPersonal = partida?.ventaPersonal ?? reglas.ventaPersonalNivel1
   const inicio = CONFIG.campana.actual
   const primera = Math.max(0, config.findIndex((e) => e.desde.includes(sigla)))
   const recorrido = config.slice(primera)
@@ -131,6 +218,9 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
   const largos = recorrido.map((e, n) => e.activas.length - (n === 0 ? saltadasPartida : 0))
   const campanasBase = largos.reduce((a, x) => a + x, 0)
   const reparto = campanasElegidas !== null && campanasElegidas !== campanasBase ? repartir(largos, campanasElegidas) : largos
+  const totalCampanas = reparto.reduce((a, x) => a + x, 0)
+  const nivelEligeCrecer: NivelEligeCrecer = ajustes.nivelEligeCrecer ?? nivelDeCampanas(totalCampanas, campanasBase) ?? 3
+  const bonoEligeCrecer = eligeCrecer.niveles[nivelEligeCrecer - 1].bono.PE
 
   const etapas: EtapaPlan[] = []
   // Activas con las que se llega a cada campaña: las de hoy y luego la meta de la anterior.
@@ -153,7 +243,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     const { red } = reglas
     const gananciaRed = (c: ProximaCampana): number => {
       // En soles, como el resto de las celdas (el desglose las lleva a la moneda del país).
-      const venta = ventaGrupo(c.meta)
+      const venta = ventaGrupo(c.meta, ventaPersonal)
       const alto = nivelTenido === 'aspirante' && venta >= red.aspiranteAlto.ventaGrupo
       const porcentaje = alto ? red.aspiranteAlto.porcentaje : red.porcentaje[nivelTenido]
       const monto = Math.round((porcentaje * venta) / 5) * 5
@@ -168,7 +258,8 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         case 'red':
           return gananciaRed(c)
         case 'eligeCrecer':
-          return j === campanas - 1 ? (reglas.eligeCrecer[e.llega] ?? 0) : 0
+          // El bono se cobra al cerrar cada ciclo de 3 campañas del plan.
+          return (cursor - inicio + j + 1) % eligeCrecer.campanas === 0 ? bonoEligeCrecer : 0
       }
     }
 
@@ -187,7 +278,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         repiten,
         reactivar: metaCampana - repiten - nuevas,
         nuevas,
-        venta: montoLocal(ventaGrupo(metaCampana)),
+        venta: montoLocal(ventaGrupo(metaCampana, ventaPersonal)),
         ganancia: 0,
       })
       previas = metaCampana
@@ -229,7 +320,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
   }
 
   const proxima = etapas[0].porCampana[0]
-  return { inicio, llegada: cursor, campanas: cursor - inicio, campanasBase, etapas, proxima, campanaMeta }
+  return { inicio, llegada: cursor, campanas: cursor - inicio, campanasBase, etapas, proxima, campanaMeta, nivelEligeCrecer }
 }
 
 /**
@@ -237,7 +328,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
  * (`campanasBase`, la del medio, que es la recomendada): más corto exige más, más largo relaja.
  */
 export function opcionesCampanas(base: number): number[] {
-  const paso = base >= 8 ? 3 : 2
+  const paso = pasoCampanas(base)
   return [Math.max(2, base - paso), base, base + paso]
 }
 

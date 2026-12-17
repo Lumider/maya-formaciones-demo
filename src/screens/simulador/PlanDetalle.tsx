@@ -52,12 +52,14 @@ export function PlanDetalle(props: Props) {
   const gana = candidata ? 'Ganaría' : 'Ganarías'
   const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
-  // Esta campaña se cuenta solo en activas: las que siguen del grupo de hoy y las que hay que traer.
-  const siguen = hoy.meta - hoy.nuevas
   const activas = (n: number) => plural(n, 'activa', 'activas')
-  const traer = candidata
-    ? `${candidata} debe traer ${plural(hoy.nuevas, 'activa nueva', 'activas nuevas')} esta campaña`
-    : `Trae ${plural(hoy.nuevas, 'activa nueva', 'activas nuevas')} esta campaña`
+  // Qué hace esta campaña, en una frase: "Mantén tus 5, recupera 1 y suma 4 nuevas esta campaña."
+  const partes: string[] = []
+  if (hoy.repiten > 0) partes.push(candidata ? `mantiene sus ${hoy.repiten}` : `mantén tus ${hoy.repiten}`)
+  if (hoy.reactivar > 0) partes.push(`recupera ${hoy.reactivar}`)
+  partes.push(`suma ${plural(hoy.nuevas, 'nueva', 'nuevas')}`)
+  const frase = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}` : partes[0]
+  const sumaHoy = `${frase.charAt(0).toUpperCase()}${frase.slice(1)} esta campaña.`
 
   return (
     <div className="simulador">
@@ -82,7 +84,8 @@ export function PlanDetalle(props: Props) {
           )}
         </h1>
         <p>
-          {candidata ? 'Empieza' : 'Empiezas'} en {inicio} · {plan.campanas} campañas.
+          {candidata ? 'Empieza' : 'Empiezas'} en {inicio} · {plan.campanas} campañas
+          {candidata ? '' : ` · Elige Crecer Nivel ${plan.nivelEligeCrecer}`}.
         </p>
       </header>
 
@@ -96,39 +99,41 @@ export function PlanDetalle(props: Props) {
             <span>Esta campaña · {inicio}</span>
           </div>
         </div>
-        <div className="hoy__traer">
-          <b>{traer}</b>
-          <p>
-            {candidata ? `Hoy tiene ${activas(hoy.hoy)} y cierra` : `Hoy tienes ${activas(hoy.hoy)} y cierras`} la campaña con{' '}
-            {hoy.meta}.
-          </p>
+        <div className="hoy__datos">
+          <div className="hoy__dato">
+            {candidata ? `${candidata} tiene` : 'Hoy tienes'}
+            <b>{hoy.hoy}</b>
+            {hoy.hoy === 1 ? 'activa' : 'activas'}
+          </div>
+          <span className="hoy__flecha" aria-hidden="true">
+            →
+          </span>
+          <div className="hoy__dato">
+            {candidata ? 'Su meta' : 'Tu meta'}
+            <b>{hoy.meta}</b>
+            activas
+          </div>
         </div>
-        <div className="hoy__grupo" role="img" aria-label={`${siguen} de hoy y ${hoy.nuevas} por traer: ${activas(hoy.meta)}`}>
-          {Array.from({ length: hoy.meta }, (_, i) => (
-            <span key={i} className={`hoy__punto ${i < siguen ? '' : 'hoy__punto--nueva'}`} />
-          ))}
-        </div>
-        <ul className="hoy__leyenda">
-          {siguen > 0 && (
-            <li>
-              <span className="hoy__punto" />
-              {siguen} {candidata ? 'de su grupo de hoy' : 'de tu grupo de hoy'}
-            </li>
-          )}
-          <li>
-            <span className="hoy__punto hoy__punto--nueva" />
-            {hoy.nuevas} por traer
-          </li>
-        </ul>
-        {siguen < hoy.hoy && (
-          <p className="hoy__llegas">
-            De {candidata ? 'sus' : 'tus'} {activas(hoy.hoy)} de hoy, lo usual es que {siguen}{' '}
-            {siguen === 1 ? 'repita' : 'repitan'} pedido.
-          </p>
-        )}
+        <p className="hoy__suma">{sumaHoy}</p>
         <div className="hoy__cajas">
           <div className="caja">
-            Con una venta de
+            {candidata ? 'Mantiene' : 'Mantén'}
+            <b>{hoy.repiten}</b>
+          </div>
+          <div className="caja">
+            Nuevas
+            <b>{hoy.nuevas}</b>
+          </div>
+          {hoy.reactivar > 0 && (
+            <div className="caja">
+              Recupera
+              <b>{hoy.reactivar}</b>
+            </div>
+          )}
+        </div>
+        <div className="hoy__cajas">
+          <div className="caja">
+            Venta {candidata ? 'de su' : 'de tu'} grupo
             <b>{dineroLocal(hoy.venta)}</b>
           </div>
           <div className="caja caja--gana">

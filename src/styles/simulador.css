@@ -345,54 +345,34 @@
   line-height: 20px;
   color: #575b66;
 }
-.hoy__traer b {
-  display: block;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-}
-.hoy__traer p {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 20px;
-  color: #575b66;
-}
-/* Una bolita por activa de la meta: llenas las de hoy, punteadas las que faltan traer */
-.hoy__grupo {
-  display: flex;
-  flex-wrap: wrap;
+.hoy__datos {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 8px;
 }
-.hoy__punto {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #1c1f28;
-}
-.hoy__punto--nueva {
-  border: 2px dashed #a83c18;
-  background: #fcede2;
-}
-.hoy__leyenda {
+.hoy__dato {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  flex-direction: column;
   font-size: 14px;
   line-height: 20px;
-  color: #575b66;
+  color: #6e727c;
 }
-.hoy__leyenda li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.hoy__dato b {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  color: var(--c-texto);
 }
-.hoy__leyenda .hoy__punto {
-  width: 12px;
-  height: 12px;
+.hoy__flecha {
+  font-size: 24px;
+  line-height: 32px;
+  color: #6e727c;
 }
-.hoy__leyenda .hoy__punto--nueva {
-  border-width: 1.5px;
+.hoy__suma {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
 }
 .hoy__cajas {
   display: flex;
@@ -741,4 +721,140 @@
   font-size: 14px;
   line-height: 20px;
   color: #575b66;
+}
+
+/* Paso 1 con datos reales: "Así estás hoy" */
+.sim-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #a1a5ae;
+  border-radius: 16px;
+  background: #fff;
+}
+.sim-datos__fuente {
+  font-size: 12px;
+  line-height: 16px;
+  color: #6e727c;
+}
+.sim-datos__cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sim-datos__cifra {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.sim-datos__cifra b {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  color: var(--c-texto);
+}
+.sim-datos__cifra em {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: #008059;
+}
+.sim-datos__filas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #e5e6e9;
+}
+.sim-datos__filas div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 20px;
+}
+.sim-datos__filas dt {
+  color: #6e727c;
+}
+.sim-datos__filas dd {
+  margin: 0;
+  font-weight: 600;
+}
+.sim-datos__corregir {
+  align-self: flex-start;
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--c-texto);
+}
+
+/* Paso 2 con datos reales: "Tu ritmo" y el nivel de Elige Crecer */
+.sim-ritmo {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f1ea;
+  font-size: 14px;
+  line-height: 20px;
+}
+.opcion__fila--nivel {
+  align-items: flex-start;
+}
+.opcion__fila--nivel .opcion__radio {
+  margin-top: 2px;
+}
+.opcion__detalle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.opcion__detalle > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--c-texto);
+}
+.opcion__detalle > span:last-child {
+  color: #6e727c;
+}
+.sim-paso__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fbeee8;
+  font-size: 14px;
+  line-height: 20px;
+}
+.sim-paso__aviso b {
+  display: block;
+  color: #a83c18;
+}
+.sim-paso__aviso-accion {
+  align-self: flex-start;
+  border: 1px solid #a83c18;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #a83c18;
 }

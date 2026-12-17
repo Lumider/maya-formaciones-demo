@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NotaLegal } from '../components/NotaLegal'
 import { CONFIG } from '../config/demo.config'
 import { indiceNivel } from '../domain/carrera'
-import { etiquetaCampana, simularPlan } from '../domain/simulador'
+import { etiquetaCampana, partidaDePerfil, simularPlan, type NivelEligeCrecer } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import { HojaNivel } from './carrera/HojaNivel'
@@ -20,6 +20,9 @@ export function Simulador() {
   const guardado = mio.plan
   const [activas, setActivas] = useState<number | null>(guardado?.activas ?? null)
   const [campanas, setCampanas] = useState<number | null>(guardado?.campanas ?? null)
+  const [nivel, setNivel] = useState<NivelEligeCrecer | null>(guardado?.nivelEligeCrecer ?? null)
+  // Lo que Maya ya sabe de ella: con eso el simulador confirma en vez de preguntar.
+  const partida = partidaDePerfil(perfil)
   const [hoja, setHoja] = useState<'compartir' | null>(null)
   const [nivelAbierto, setNivelAbierto] = useState<number | null>(null)
 
@@ -36,9 +39,13 @@ export function Simulador() {
         sigla={sigla}
         activasInicial={activas ?? perfil.campana.activasGrupo}
         campanasInicial={campanas}
+        partida={partida}
+        nivelInicial={nivel}
         textos={{
-          activas: '¿Cuántas activas tienes hoy en tu grupo?',
-          ayudaActivas: 'Son las consultoras de tu grupo que pasaron pedido esta campaña.',
+          activas: partida ? 'Así estás hoy' : '¿Cuántas activas tienes hoy en tu grupo?',
+          ayudaActivas: partida
+            ? 'Maya ya trae tus datos. Revísalos y, si algo cambió, corrígelo.'
+            : 'Son las consultoras de tu grupo que pasaron pedido esta campaña.',
           resumenActivas: (n) => `Hoy tienes ${n} ${n === 1 ? 'activa' : 'activas'} en tu grupo.`,
           campanas: '¿En cuántas campañas quieres llegar a Directora?',
           alerta: (n, nuevas) => `Con ${n} campañas tendrías que sumar unas ${nuevas} activas nuevas por campaña. Puedes seguir si quieres.`,
@@ -46,19 +53,21 @@ export function Simulador() {
         }}
         sonar={sonar}
         onSalir={() => navegar(RUTAS.miCampana)}
-        onListo={(a, c) => {
+        onListo={(a, c, n) => {
           // Ver el plan armado es el logro del simulador: se celebra.
           sonar('logro')
           setActivas(a)
           setCampanas(c)
+          setNivel(n)
         }}
       />
     )
   }
 
-  const plan = simularPlan(sigla, activas, sueno?.monto ?? null, campanas)
+  const plan = simularPlan(sigla, activas, sueno?.monto ?? null, campanas, { partida, nivelEligeCrecer: nivel })
   // El plan guardado solo cuenta como "este" plan si se armó con los mismos datos.
-  const esElGuardado = guardado !== null && guardado.activas === activas && guardado.campanas === campanas
+  const esElGuardado =
+    guardado !== null && guardado.activas === activas && guardado.campanas === campanas && (guardado.nivelEligeCrecer ?? null) === nivel
   const compartido = esElGuardado && guardado.compartido
   const llegada = etiquetaCampana(plan.llegada)
 
@@ -66,7 +75,7 @@ export function Simulador() {
   // el mensaje a la Directora se deja listo en el chat simulado.
   const enviar = (texto: string) => {
     sonar('enviar')
-    guardarPlan({ activas, campanas, guardado: true, compartido: true })
+    guardarPlan({ activas, campanas, nivelEligeCrecer: nivel ?? undefined, guardado: true, compartido: true })
     aceptarPlan()
     dejarBorrador({ chat: 'directora', texto })
     navegar(RUTAS.chatDirectora)

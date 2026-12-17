@@ -1,7 +1,7 @@
 import { NotaLegal } from '../components/NotaLegal'
 import { CONFIG, type GrupoDesglose, type LineaDesglose } from '../config/demo.config'
 import { dinero } from '../domain/format'
-import { etiquetaCampana, simularPlan } from '../domain/simulador'
+import { etiquetaCampana, partidaDePerfil, simularPlan } from '../domain/simulador'
 import { navegar, RUTAS } from '../state/router'
 import { useDemo } from '../state/store'
 import bolsa from '../assets/figma/mi-negocio/moneybag.png'
@@ -28,7 +28,7 @@ export function MiCampana() {
   // Lo que dejó el flujo de carrera vive aquí: su sueño (editable) y su intención de ser Directora.
   const sueno = perfil.grupo === 'emprendedora' ? mio.sueno : null
   // El plan que guardó o compartió en el simulador, armado otra vez con sus datos.
-  const planGuardado = perfil.grupo === 'emprendedora' && mio.plan ? simularPlan(sigla, mio.plan.activas, mio.sueno?.monto ?? null, mio.plan.campanas) : null
+  const planGuardado = perfil.grupo === 'emprendedora' && mio.plan ? simularPlan(sigla, mio.plan.activas, mio.sueno?.monto ?? null, mio.plan.campanas, { partida: partidaDePerfil(perfil), nivelEligeCrecer: mio.plan.nivelEligeCrecer }) : null
   const quieroSerDirectora = () => {
     aceptarPlan()
     sonar('logro')

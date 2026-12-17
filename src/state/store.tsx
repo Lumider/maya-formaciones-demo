@@ -4,6 +4,7 @@ import { fijarPais } from '../domain/format'
 import type { Sueno } from '../domain/carrera'
 import type { FiltroFormaciones } from '../domain/formaciones'
 import type { Potencial } from '../domain/potencial'
+import type { NivelEligeCrecer } from '../domain/simulador'
 import { reproducir, type Sonido } from '../domain/sonido'
 
 const CLAVE = 'maya-formaciones-demo:v1'
@@ -29,6 +30,8 @@ export interface MensajeEnviado {
 export interface PlanGuardado {
   activas: number
   campanas: number
+  /** Nivel de Elige Crecer elegido (define el ritmo); los planes guardados antes no lo traen. */
+  nivelEligeCrecer?: NivelEligeCrecer
   guardado: boolean
   compartido: boolean
 }
