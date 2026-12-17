@@ -315,11 +315,11 @@ export const CONFIG = {
       },
     } as Partial<Record<NivelId, { ella: string; tu: string; suDirectora: string }>>,
     /**
-     * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial): metas de activas
-     * por etapa. Las ganancias de cada campaña se calculan con `reglas`, en soles, a partir de los
-     * programas y porcentajes del correo "Información solicitada - FND" (docs/fuentes).
+     * Plan de formación de Nueva Directora en 9 campañas (lámina de Comercial): metas mínimas de
+     * activas por etapa; las metas reales salen de los umbrales de venta de `reglas`. Las ganancias de
+     * cada campaña se calculan con `reglas`, en soles.
      * TODO validar con Comercial: metas de activas de C4–C5 y C7–C8 (la lámina solo da la meta
-     * al cierre de cada etapa) y la venta promedio por activa.
+     * al cierre de cada etapa).
      */
     plan: {
       /** "Refleja la retención del 80%": activas que repiten pedido de una campaña a la siguiente. */
@@ -342,25 +342,41 @@ export const CONFIG = {
         ventaPersonal: 'lo que ya ganas con tus pedidos',
         incorporaYGana: '{150} por cada activa nueva',
         red: 'un porcentaje de la venta de tu grupo',
-        eligeCrecer: 'bono de {600} por incorporar 3 campañas seguidas',
+        eligeCrecer: 'bono por incorporar 3 campañas seguidas: {200}, {400} u {800} según la etapa',
       } as Record<FuenteGanancia, string>,
       /**
-       * Reglas con las que se calcula la ganancia de cada campaña, en soles (correo de Comercial):
+       * Reglas con las que se calcula la ganancia de cada campaña, en soles. Vienen del correo de
+       * Comercial y de la Calculadora Potencial Directora de la web de BDM (docs/propuesta-simulador-calculadora-bdm.md):
        * - Venta personal: lo que ya gana con sus pedidos; la misma cifra que la composición de la
        *   ganancia de Directora (beneficiosDirectora).
-       * - Incorpora y Gana: hasta S/150 por cada nueva consultora → por cada primer pedido del plan.
-       * - Elige Crecer: hasta S/600 por incorporar 3 campañas consecutivas → una vez por etapa, al cierre.
+       * - Incorpora y Gana: S/150 por cada nueva consultora → por cada primer pedido del plan.
+       * - Elige Crecer: una vez por etapa, al cierre, con el tramo del programa que corresponde a la
+       *   etapa (M1 200, M2 400, M3 800).
        * - Ganancia del grupo: el porcentaje del nivel que tiene durante la etapa sobre la venta del
-       *   grupo (activas × venta promedio por activa). CEM Senior 4%, Aspirante 5% a 8% (6% en la
-       *   demo), Directora 10%. La venta por activa es el Nivel 1 de Ganamás; con 30 activas y 10%
-       *   la primera campaña como Directora da ≈ gananciaDirectora.
+       *   grupo (activas × venta por activa + su venta personal). CEM Senior 4% con tope de 285 por
+       *   campaña, Aspirante 5% (8% desde 18,400 de venta del grupo), Directora 10%. La calculadora
+       *   aplica además un margen que aquí no se modela.
+       * - Umbrales: venta del grupo que pide cada ascenso; de ahí salen las activas meta de la etapa
+       *   (la lámina de 9 campañas queda como mínimo). Con 582 por activa y 470 de venta personal dan
+       *   23 activas para Aspirante y 39 para Directora, igual que la calculadora.
+       * TODO validar con Comercial: venta por activa (582 sale del caso que se usó en la calculadora) y
+       * umbrales para Ecuador (aquí se convierten con el factor del país).
        */
       reglas: {
         ventaPersonal: 275,
         incorporaYGanaPorNueva: 150,
-        eligeCrecer: 600,
-        ventaPorActiva: 470,
-        porcentajeGrupo: { consultora: 0, cem: 0, cemSenior: 0.04, aspirante: 0.06, directora: 0.1 } as Record<NivelId, number>,
+        eligeCrecer: { cemSenior: 200, aspirante: 400, directora: 800 } as Partial<Record<NivelId, number>>,
+        /** Venta pública por activa del grupo, por campaña. */
+        ventaPorActiva: 582,
+        /** Venta personal (Nivel 1 de Ganamás) que suma a la venta del grupo. */
+        ventaPersonalNivel1: 470,
+        red: {
+          porcentaje: { consultora: 0, cem: 0, cemSenior: 0.04, aspirante: 0.05, directora: 0.1 } as Record<NivelId, number>,
+          tope: { cemSenior: 285 } as Partial<Record<NivelId, number>>,
+          aspiranteAlto: { ventaGrupo: 18400, porcentaje: 0.08 },
+        },
+        /** Venta pública del grupo que pide cada ascenso. */
+        umbrales: { aspirante: 13800, directora: 23000 } as Partial<Record<NivelId, number>>,
       },
       etapas: [
         { llega: 'cemSenior', desde: ['CNS', 'CEM'], activas: [5, 8, 13] },

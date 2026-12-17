@@ -18,6 +18,8 @@ export interface EtapaPlan {
   campanas: number
   /** Activas con las que debe cerrar la etapa. */
   metaActivas: number
+  /** Venta pública del grupo que pide el ascenso al cerrar la etapa, en soles (null si la etapa no tiene umbral). */
+  umbralVenta: number | null
   /** Ganancia de toda la etapa, ya en la moneda del país. */
   ganancia: number
   desglose: { fuente: FuenteGanancia; etiqueta: string; monto: number }[]
@@ -33,7 +35,7 @@ export interface ProximaCampana {
   repiten: number
   reactivar: number
   nuevas: number
-  /** Venta del grupo con la meta de activas cumplida, ya en la moneda del país. */
+  /** Venta del grupo con la meta de activas cumplida (activas × venta por activa + venta personal), ya en la moneda del país. */
   venta: number
   /** Lo que gana en esa campaña, ya en la moneda del país. */
   ganancia: number
@@ -52,11 +54,28 @@ export interface Plan {
   campanaMeta: number | null
 }
 
-/** Serie de metas de activas de una etapa: las de la lámina, y donde no hay, crecimiento en partes iguales. */
+/** Venta pública del grupo con `activas` en el grupo (más la venta personal de la Emprendedora). */
+export function ventaGrupo(activas: number): number {
+  const { ventaPorActiva, ventaPersonalNivel1 } = CONFIG.simulador.plan.reglas
+  return activas * ventaPorActiva + ventaPersonalNivel1
+}
+
+/** Activas con las que se cierra una etapa: las que pide su umbral de venta, nunca menos que la lámina. */
+function metaFinal(e: EtapaPlanConfig, base: number): number {
+  const { ventaPorActiva, ventaPersonalNivel1, umbrales } = CONFIG.simulador.plan.reglas
+  const umbral = umbrales[e.llega]
+  const porUmbral = umbral === undefined ? 0 : Math.ceil((umbral - ventaPersonalNivel1) / ventaPorActiva)
+  return Math.max(base, e.activas[e.activas.length - 1] ?? base, porUmbral)
+}
+
+/**
+ * Serie de metas de activas de una etapa: las de la lámina, y donde no hay, crecimiento en partes
+ * iguales hasta la meta final. Si el umbral pide más que la última celda de la lámina, esa celda sube.
+ */
 function serieActivas(e: EtapaPlanConfig, base: number): number[] {
   const total = e.activas.length
-  const final = Math.max(base, e.activas[total - 1] ?? base)
-  return e.activas.map((a, i) => a ?? Math.round(base + ((final - base) * (i + 1)) / total))
+  const final = metaFinal(e, base)
+  return e.activas.map((a, i) => (i === total - 1 ? final : (a ?? Math.round(base + ((final - base) * (i + 1)) / total))))
 }
 
 /** Lee una serie de la lámina en una posición fraccionaria, interpolando entre celdas vecinas. */
@@ -131,7 +150,15 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
     const posicion = (j: number) => (campanas === 1 ? total - 1 : saltadas + (j * (largo - 1)) / (campanas - 1))
     // Durante la etapa gana con el porcentaje del nivel que ya tiene (el que alcanzó la etapa anterior).
     const nivelTenido: NivelId = primera + n === 0 ? 'cem' : config[primera + n - 1].llega
-    const porcentaje = reglas.porcentajeGrupo[nivelTenido]
+    const { red } = reglas
+    const gananciaRed = (c: ProximaCampana): number => {
+      // En soles, como el resto de las celdas (el desglose las lleva a la moneda del país).
+      const venta = ventaGrupo(c.meta)
+      const alto = nivelTenido === 'aspirante' && venta >= red.aspiranteAlto.ventaGrupo
+      const porcentaje = alto ? red.aspiranteAlto.porcentaje : red.porcentaje[nivelTenido]
+      const monto = Math.round((porcentaje * venta) / 5) * 5
+      return Math.min(monto, red.tope[nivelTenido] ?? Infinity)
+    }
     const celda = (fuente: FuenteGanancia, c: ProximaCampana, j: number): number => {
       switch (fuente) {
         case 'ventaPersonal':
@@ -139,9 +166,9 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         case 'incorporaYGana':
           return reglas.incorporaYGanaPorNueva * c.nuevas
         case 'red':
-          return Math.round((porcentaje * c.meta * reglas.ventaPorActiva) / 5) * 5
+          return gananciaRed(c)
         case 'eligeCrecer':
-          return j === campanas - 1 ? reglas.eligeCrecer : 0
+          return j === campanas - 1 ? (reglas.eligeCrecer[e.llega] ?? 0) : 0
       }
     }
 
@@ -160,7 +187,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
         repiten,
         reactivar: metaCampana - repiten - nuevas,
         nuevas,
-        venta: montoLocal(metaCampana * reglas.ventaPorActiva),
+        venta: montoLocal(ventaGrupo(metaCampana)),
         ganancia: 0,
       })
       previas = metaCampana
@@ -187,6 +214,7 @@ export function simularPlan(sigla: Sigla, activasHoy: number, meta: number | nul
       hasta: cursor + campanas - 1,
       campanas,
       metaActivas: porCampana[porCampana.length - 1].meta,
+      umbralVenta: reglas.umbrales[e.llega] ?? null,
       ganancia: desglose.reduce((a, d) => a + d.monto, 0),
       desglose,
       porCampana,
@@ -216,4 +244,15 @@ export function opcionesCampanas(base: number): number[] {
 /** Estatus desde el que parte el plan de una candidata o emprendedora, según su nivel. */
 export function siglaDeNivel(nivel: NivelId): Sigla {
   return nivel === 'consultora' ? 'CNS' : nivel === 'cem' ? 'CEM' : 'CES'
+}
+
+// Caso de la Calculadora Potencial Directora de BDM (docs/propuesta-simulador-calculadora-bdm.md):
+// una Consultora con 2 activas llega a Directora en la décima campaña, con 23 activas al cerrar
+// Aspirante y 39 al cerrar el plan.
+if (import.meta.env.DEV) {
+  const plan = simularPlan('CNS', 2, null)
+  const metas = plan.etapas.map((e) => e.metaActivas)
+  if (plan.campanas !== 9 || metas[1] !== 23 || metas[2] !== 39) {
+    console.error(`[simulador] El plan de referencia da ${plan.campanas} campañas y metas ${metas.join('/')}; se esperaban 9 y 13/23/39`)
+  }
 }

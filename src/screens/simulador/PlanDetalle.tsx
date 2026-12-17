@@ -171,6 +171,11 @@ export function PlanDetalle(props: Props) {
 
               {estaAbierta && (
                 <>
+                  <p className="etapa__meta">
+                    {candidata ? 'Cierra' : 'Cierras'} con <b>{e.metaActivas} activas</b> y una venta de grupo de{' '}
+                    <b>{e.umbralVenta !== null ? dinero(e.umbralVenta) : dineroLocal(e.porCampana[e.porCampana.length - 1].venta)}</b>
+                    {e.umbralVenta !== null ? ', lo que pide el ascenso.' : '.'}
+                  </p>
                   <ul className="etapa__campanas" aria-label="Campaña por campaña">
                     {e.porCampana.map((c) => (
                       <li key={c.campana} className={`etapa-campana ${c.campana === plan.inicio ? 'etapa-campana--actual' : ''}`}>

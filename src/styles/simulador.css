@@ -424,6 +424,15 @@
   line-height: 20px;
   color: #6e727c;
 }
+/* Con qué cierra la etapa (activas y venta del grupo), al abrirla */
+.etapa__meta {
+  font-size: 14px;
+  line-height: 20px;
+  color: #6e727c;
+}
+.etapa__meta b {
+  color: var(--c-texto);
+}
 
 /* Etapas desplegables, cada una del color de su nivel */
 .etapas {
